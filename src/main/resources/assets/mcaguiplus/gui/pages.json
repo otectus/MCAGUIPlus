@@ -1,0 +1,15 @@
+{
+  "pages": {
+    "default": {"icon": "minecraft:paper"},
+    "general": {"icon": "minecraft:name_tag"},
+    "body": {"icon": "mca:needle_and_thread"},
+    "head": {"icon": "mca:comb"},
+    "personality": {"icon": "mca:bouquet"},
+    "traits": {"icon": "mca:family_tree"},
+    "debug": {"icon": "minecraft:command_block"},
+    "presets": {"icon": "minecraft:bookshelf"},
+    "origins": {"icon": "minecraft:oak_sapling"},
+    "aspects": {"icon": "minecraft:amethyst_shard"},
+    "townstead_character": {"icon": "minecraft:armor_stand"}
+  }
+}
