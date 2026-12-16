@@ -111,6 +111,17 @@ Every panel, well, card, tile, scrollbar, text field, badge, pedestal, meter, an
 
 See [THEMING.md](THEMING.md) for the complete sprite, alias, colour, condition, and page-icon reference.
 
+## Documentation
+
+Full player and modpack guides live in the [documentation hub](docs/README.md) (start with [Getting Started](docs/GETTING_STARTED.md)):
+
+- [Getting Started](docs/GETTING_STARTED.md) — requirements, covered MCA screens, controls, and first 10 minutes
+- [Editor, Pickers, & Character Sheet](docs/EDITOR_AND_PICKERS.md) — 3D preview stage, dark editor well, live Character Sheet, page dock/rail, tiled pickers, and Destiny narrative layout
+- [Configuration](docs/CONFIGURATION.md) — complete `config/mcaguiplus-client.toml` reference and zero-commands note
+- [Compatibility & Integrations](docs/COMPATIBILITY.md) — multiplayer safety, MCA `7.7+` isolation, Townstead integration, Origins GUI+ parity, and Stoneborn (`Runecraft Textures`) support
+- [Pack Authors & Theming](docs/PACK_AUTHORS.md) — `theme.json` layering, all 20 sprites, 22 color slots, `pages.json` icons, `generate_gui_theme.py`, and copy-pasteable JSON/TOML templates
+- [FAQ & Troubleshooting](docs/FAQ.md) — screen scope, responsive layout scaling, preview fallback, resource pack reload checks, and bug reports
+
 ## Requirements & Building
 
 - **Requires:** Minecraft `1.20.1`, Forge `47+`, **MCA Reborn `7.7+`** (client-side only; MCA `7.6` is not compatible).
@@ -118,7 +129,7 @@ See [THEMING.md](THEMING.md) for the complete sprite, alias, colour, condition, 
   ```bash
   ./gradlew test build
   ```
-  The reobfuscated output jar is written to `build/libs/mcaguiplus-0.1.0.jar`.
+  The reobfuscated output jar is written to `build/libs/mcaguiplus-0.1.3.jar`.
 - **Developer Notes:**
   - The five screen adapter classes are generated from `tools/gen_screens.py`.
   - Because MCA's Forge mixins carry hard-coded SRG names without a refmap, MCA cannot load in a ForgeGradle dev client. Building with `-PwithDevCapture` packages the verification-only `src/devclient` tour (`DevCaptureHook`) into a `devcapture`-classified jar for automated screenshots in a production client; this test jar is never shipped.

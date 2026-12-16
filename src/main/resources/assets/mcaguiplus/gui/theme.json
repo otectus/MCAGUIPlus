@@ -12,7 +12,7 @@
         16,
         16
       ],
-      "border": 4
+      "border": 3
     },
     "slot": {
       "uv": [
@@ -188,28 +188,28 @@
     }
   },
   "colors": {
-    "title": "#404040",
-    "subtitle": "#6B6B6B",
-    "text": "#404040",
-    "text_muted": "#6B6B6B",
-    "heading": "#2B2B2B",
-    "sheet_name": "#2B2B2B",
-    "sheet_label": "#6B6B6B",
-    "sheet_value": "#404040",
-    "card_title": "#2B2B2B",
-    "card_text": "#4A4A4A",
-    "empty_text": "#6B6B6B",
-    "counter": "#404040",
-    "stage_text": "#E0E0E0",
-    "stage_hint": "#A0A0A0",
-    "badge_text": "#FFFFFF",
-    "badge_height": "#AED4FF",
-    "badge_age": "#FFE08A",
-    "field_text": "#E0E0E0",
-    "field_hint": "#707070",
-    "meter_fill": "#5DA0E0",
-    "catalog_current": "#FFD84A",
-    "destiny_title": "#E0E0E0"
+    "title": "#E3DFD4",
+    "subtitle": "#BDBAB1",
+    "text": "#E3DFD4",
+    "text_muted": "#BDBAB1",
+    "heading": "#EDE8DD",
+    "sheet_name": "#EDE8DD",
+    "sheet_label": "#BDBAB1",
+    "sheet_value": "#E3DFD4",
+    "card_title": "#EDE8DD",
+    "card_text": "#D6D2C9",
+    "empty_text": "#BDBAB1",
+    "counter": "#E3DFD4",
+    "stage_text": "#E3DFD4",
+    "stage_hint": "#BDBAB1",
+    "badge_text": "#E3DFD4",
+    "badge_height": "#ACBBC7",
+    "badge_age": "#D0B58A",
+    "field_text": "#E3DFD4",
+    "field_hint": "#BDBAB1",
+    "meter_fill": "#ACBBC7",
+    "catalog_current": "#C7B58E",
+    "destiny_title": "#E3DFD4"
   },
   "text_shadow": false,
   "stage_text_shadow": true

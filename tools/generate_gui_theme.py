@@ -183,43 +183,44 @@ def meter_fill(w, h, top, bottom):
 
 
 def vanilla():
-    black, white = hexc("000000"), hexc("FFFFFF")
-    g37, g55, g8b, gc6 = hexc("373737"), hexc("555555"), hexc("8B8B8B"), hexc("C6C6C6")
+    seam, panel, row = hexc("181A1C"), hexc("242629"), hexc("313438")
+    hover, bevel, pewter = hexc("41454A"), hexc("55595C"), hexc("797C7B")
+    brass, ivory = hexc("C7B58E"), hexc("E3DFD4")
     sprites = {
-        "panel": window(16, 16, black, white, gc6, g55),
-        "slot": bevel_box(8, 8, g37, white, g8b),
-        "stage": gradient_well(16, 64, "3A3A3A", "121212", g37, white),
-        "well": gradient_well(16, 32, "2C2C2C", "1A1A1A", g37, white),
-        "field": outline_box(8, 8, hexc("A0A0A0"), black),
-        "field_focused": outline_box(8, 8, white, black),
-        "card": bevel_box(8, 8, white, g8b, hexc("D6D6D6"), corner=hexc("D6D6D6")),
+        "panel": window(16, 16, hexc("111315"), bevel, panel, seam, bevel=1),
+        "slot": bevel_box(8, 8, seam, bevel, row),
+        "stage": bevel_box(16, 64, seam, bevel, panel),
+        "well": bevel_box(16, 32, seam, hover, seam),
+        "field": outline_box(8, 8, bevel, seam),
+        "field_focused": outline_box(8, 8, brass, seam),
+        "card": bevel_box(8, 8, hover, seam, row, corner=row),
         "divider": Sprite(8, 2, 0, tile=True),
-        "scroll_track": bevel_box(8, 8, g37, white, g8b),
-        "scroll_thumb": bevel_box(8, 16, white, g55, gc6, border=2),
-        "scroll_thumb_hover": bevel_box(8, 16, white, g55, hexc("DADADA"), border=2),
-        "tile": bevel_box(8, 8, g37, white, g8b),
-        "tile_hover": bevel_box(8, 8, g37, white, hexc("C5C5C5")),
-        "tile_selected": frame(9, 9, white, hexc("E0E0E0"), 3, dark=black),
-        "tile_current": frame(9, 9, hexc("FFE36B"), hexc("E0B830"), 3, dark=black),
-        "badge": outline_box(8, 8, hexc("5000FF", 0x90), hexc("100010", 0xF0), border=2),
+        "scroll_track": bevel_box(8, 8, seam, hover, seam),
+        "scroll_thumb": bevel_box(8, 16, pewter, seam, bevel, border=2),
+        "scroll_thumb_hover": bevel_box(8, 16, hexc("939491"), seam, pewter, border=2),
+        "tile": bevel_box(8, 8, hover, seam, row),
+        "tile_hover": bevel_box(8, 8, pewter, seam, hover),
+        "tile_selected": frame(9, 9, brass, bevel, 3, dark=seam),
+        "tile_current": frame(9, 9, hexc("9DAB94"), hover, 3, dark=seam),
+        "badge": outline_box(8, 8, bevel, seam, border=2),
         "pedestal": pedestal(48, 10, "000000", 150),
         "meter_fill": meter_fill(8, 4, "FFFFFF", "BDBDBD"),
-        "glyph_left": glyph(False, white, hexc("3F3F3F")),
-        "glyph_right": glyph(True, white, hexc("3F3F3F")),
+        "glyph_left": glyph(False, ivory, seam),
+        "glyph_right": glyph(True, ivory, seam),
     }
     d = sprites["divider"]
-    d.fill(0, 0, 8, 1, g8b)
-    d.fill(0, 1, 8, 2, white)
+    d.fill(0, 0, 8, 1, seam)
+    d.fill(0, 1, 8, 2, hover)
     # badge needs a 1px solid rim inside the 2px slice so it reads at 12px tall
     sprites["badge"].border = 1
     colors = {
-        "title": "#404040", "subtitle": "#6B6B6B", "text": "#404040", "text_muted": "#6B6B6B", "heading": "#2B2B2B",
-        "sheet_name": "#2B2B2B", "sheet_label": "#6B6B6B", "sheet_value": "#404040",
-        "card_title": "#2B2B2B", "card_text": "#4A4A4A", "empty_text": "#6B6B6B", "counter": "#404040",
-        "stage_text": "#E0E0E0", "stage_hint": "#A0A0A0",
-        "badge_text": "#FFFFFF", "badge_height": "#AED4FF", "badge_age": "#FFE08A",
-        "field_text": "#E0E0E0", "field_hint": "#707070",
-        "meter_fill": "#5DA0E0", "catalog_current": "#FFD84A", "destiny_title": "#E0E0E0",
+        "title": "#E3DFD4", "subtitle": "#BDBAB1", "text": "#E3DFD4", "text_muted": "#BDBAB1", "heading": "#EDE8DD",
+        "sheet_name": "#EDE8DD", "sheet_label": "#BDBAB1", "sheet_value": "#E3DFD4",
+        "card_title": "#EDE8DD", "card_text": "#D6D2C9", "empty_text": "#BDBAB1", "counter": "#E3DFD4",
+        "stage_text": "#E3DFD4", "stage_hint": "#BDBAB1",
+        "badge_text": "#E3DFD4", "badge_height": "#ACBBC7", "badge_age": "#D0B58A",
+        "field_text": "#E3DFD4", "field_hint": "#BDBAB1",
+        "meter_fill": "#ACBBC7", "catalog_current": "#C7B58E", "destiny_title": "#E3DFD4",
     }
     return sprites, colors, {"text_shadow": False, "stage_text_shadow": True}, None
 

@@ -221,8 +221,10 @@ public final class EditorPreview {
 
     /**
      * One figure through {@link InventoryScreen#renderEntityInInventory}, with MCA's own pose convention (body yaw
-     * 180 faces the camera). The entity's rotations are restored afterwards, and the depth buffer is cleared so the
-     * figure never hides GUI drawn after it.
+     * 180 faces the camera). The entity's rotations, {@code hurtTime}, {@code deathTime}, invisibility flag, and
+     * Townstead's invisibility-fade state are saved and restored around rendering (cleared during the draw so
+     * paused editor and Destiny screens never show a frozen damage flash, death tilt, or Destiny-invisibility
+     * hidden body), and the depth buffer is cleared afterwards so the figure never hides GUI drawn later.
      */
     private void drawFigure(GuiGraphics g, EditorLayout.Rect area, int floorY, LivingEntity entity, int mouseX, int mouseY, float sizeFactor) {
         if (renderFailed) {
@@ -261,6 +263,11 @@ public final class EditorPreview {
         float xRotO = entity.xRotO;
         float headRot = entity.yHeadRot;
         float headRotO = entity.yHeadRotO;
+        int hurtTime = entity.hurtTime;
+        int deathTime = entity.deathTime;
+        boolean invisible = entity.isInvisible();
+        Object savedInvisFade = null;
+        boolean invisFadeSuspended = false;
         try {
             entity.yBodyRot = 180.0F + yaw + followX * 20.0F;
             entity.yBodyRotO = entity.yBodyRot;
@@ -270,12 +277,21 @@ public final class EditorPreview {
             entity.xRotO = entity.getXRot();
             entity.yHeadRot = entity.getYRot();
             entity.yHeadRotO = entity.getYRot();
+            entity.hurtTime = 0;
+            entity.deathTime = 0;
+            entity.setInvisible(false);
+            savedInvisFade = TownsteadCompat.suspendInvisFade(entity.getId());
+            invisFadeSuspended = true;
             int scale = Math.max(1, Math.round(pxPerBlock));
             InventoryScreen.renderEntityInInventory(g, Math.round(centerX), Math.round(feetY), scale, pose, camera, entity);
         } catch (Throwable t) {
             renderFailed = true;
             McaGuiPlusMod.LOGGER.error("MCA GUI+: preview rendering failed; the stage stays empty for this session", t);
         } finally {
+            if (invisFadeSuspended) {
+                TownsteadCompat.restoreInvisFade(entity.getId(), savedInvisFade);
+            }
+            entity.setInvisible(invisible);
             entity.yBodyRot = bodyRot;
             entity.yBodyRotO = bodyRotO;
             entity.setYRot(yRot);
@@ -284,6 +300,8 @@ public final class EditorPreview {
             entity.xRotO = xRotO;
             entity.yHeadRot = headRot;
             entity.yHeadRotO = headRotO;
+            entity.hurtTime = hurtTime;
+            entity.deathTime = deathTime;
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         }
     }

@@ -1,0 +1,68 @@
+{
+  "project_slug": "mca-gui-plus",
+  "project_title": "MCA GUI+",
+  "mod_id": "mcaguiplus",
+  "publish_to_site": true,
+  "versions": [
+    "1.20.1"
+  ],
+  "loaders": [
+    "Forge"
+  ],
+  "guides": [
+    {
+      "file": "GETTING_STARTED.md",
+      "slug": "mca-gui-plus-getting-started",
+      "title": "MCA GUI+: Getting Started",
+      "nav_title": "Getting Started",
+      "section": "players",
+      "order": 1,
+      "summary": "Install MCA GUI+ on Forge 1.20.1 with MCA Reborn 7.7+, learn the five replaced editor screens, preview camera shortcuts, and first 10 minutes."
+    },
+    {
+      "file": "EDITOR_AND_PICKERS.md",
+      "slug": "mca-gui-plus-editor-and-pickers",
+      "title": "MCA GUI+: Editor, Pickers, and Character Sheet",
+      "nav_title": "Editor & Pickers",
+      "section": "players",
+      "order": 2,
+      "summary": "Walk through the 3D preview stage, dark editor well, live Character Sheet, responsive page dock and side rail, tiled pickers, and Destiny narrative."
+    },
+    {
+      "file": "CONFIGURATION.md",
+      "slug": "mca-gui-plus-configuration",
+      "title": "MCA GUI+: Configuration",
+      "nav_title": "Configuration",
+      "section": "pack-makers",
+      "order": 3,
+      "summary": "Complete reference for config/mcaguiplus-client.toml toggles across screens and layout defaults, reload timing, modpack placement, and zero commands."
+    },
+    {
+      "file": "COMPATIBILITY.md",
+      "slug": "mca-gui-plus-compatibility",
+      "title": "MCA GUI+: Compatibility and Integrations",
+      "nav_title": "Compatibility",
+      "section": "pack-makers",
+      "order": 4,
+      "summary": "Client-side server safety, MCA Reborn 7.7+ screen isolation, Townstead Roots and gene focus hooks, Origins GUI+ parity, and Stoneborn palette support."
+    },
+    {
+      "file": "PACK_AUTHORS.md",
+      "slug": "mca-gui-plus-pack-authors",
+      "title": "MCA GUI+: Pack Authors and Theming",
+      "nav_title": "Pack Authors",
+      "section": "pack-makers",
+      "order": 5,
+      "summary": "Resource-pack and KubeJS theming via theme.json and pages.json, all 20 sprites, 22 color slots, Stoneborn atlas generation, and inline JSON templates."
+    },
+    {
+      "file": "FAQ.md",
+      "slug": "mca-gui-plus-faq",
+      "title": "MCA GUI+: FAQ and Troubleshooting",
+      "nav_title": "FAQ & Troubleshooting",
+      "section": "players",
+      "order": 6,
+      "summary": "Answers to screen-scope questions, Character Sheet visibility, dock-to-rail scaling, preview error recovery, Stoneborn setup, and bug reporting."
+    }
+  ]
+}

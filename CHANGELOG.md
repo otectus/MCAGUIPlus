@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.3] - 2026-12-15
+
+- The built-in theme now uses dark panels and light lettering. Packs that replace only sprites should check text contrast and update their palette if needed.
+
+- **Fixed:** the three mixins that let Townstead's Roots, Aspects, and Character pages use the full panel height (`RootPickerMixin`, `AspectPageMixin`, `ControlColumnMixin`) are now optional. A Townstead update that reshapes those pages costs the extra height instead of stopping the game.
+
+## [0.1.2] - 2026-12-05
+
+- **Fixed:** Cleared and restored `entity.isInvisible()` and Townstead's cached `InvisFade` state around `EditorPreview.drawFigure(...)` so **Player** and **Vanilla** model previews in MCA Destiny (where MCA applies Invisibility while character creation is open) and in `/mca editor` render visibly instead of fading to 0% opacity with only held items showing.
+
+## [0.1.1] - 2026-12-04
+
+- **Fixed:** Cleared and restored `hurtTime` and `deathTime` while rendering the 3D stage figure in `EditorPreview` so paused editor and Destiny screens never show the player or villager frozen with a red damage-flash overlay (for example, when a race or Townstead Root lowers max health on the same tick Destiny opens).
+
 ## [0.1.0] - 2026-12-04 - First release
 
 - **Five-screen MCA Reborn editor overhaul:**

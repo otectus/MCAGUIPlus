@@ -5,7 +5,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.fml.ModList;
 
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -19,6 +21,7 @@ public final class TownsteadCompat {
     private static final String ROOT_CATALOG = "com.aetherianartificer.townstead.client.root.RootCatalogClient";
     private static final String ROOT_ENTRY = "com.aetherianartificer.townstead.root.RootCatalogEntry";
     private static final String CHARACTER_RESOLVER = "com.aetherianartificer.townstead.client.gui.character.CharacterEditorResolver";
+    private static final String INVIS_FADE = "com.aetherianartificer.townstead.client.species.InvisFade";
     private static boolean resolved;
     @Nullable
     private static Method zoomNow;
@@ -35,6 +38,7 @@ public final class TownsteadCompat {
     @Nullable private static Method resolveCharacter;
     @Nullable private static Method characterByPage;
     @Nullable private static Method characterLabel;
+    @Nullable private static Map<?, ?> invisFadeStates;
 
     /** Display metadata synced by Townstead for the Root currently worn by an entity. */
     public record RootInfo(String id, String name, String species, String ancestry, String lineage, String backstory) {}
@@ -42,7 +46,47 @@ public final class TownsteadCompat {
     private TownsteadCompat() {}
 
     public static boolean loaded() {
-        return ModList.get().isLoaded("townstead");
+        ModList list = ModList.get();
+        return list != null && list.isLoaded("townstead");
+    }
+
+    /**
+     * Temporarily removes Townstead's cached invisibility-fade state for {@code entityId} so a paused GUI preview
+     * renders immediately at full (or racial) opacity rather than staying stuck at 0% fade. Pair with
+     * {@link #restoreInvisFade(int, Object)} in a {@code finally} block.
+     */
+    @SuppressWarnings("unchecked")
+    @Nullable
+    public static Object suspendInvisFade(int entityId) {
+        resolve();
+        Map<Object, Object> states = (Map<Object, Object>) invisFadeStates;
+        if (states == null) {
+            return null;
+        }
+        try {
+            return states.remove(entityId);
+        } catch (RuntimeException e) {
+            invisFadeStates = null;
+            return null;
+        }
+    }
+
+    /** Restores the {@code InvisFade} entry returned by {@link #suspendInvisFade(int)}, or drops any preview-created entry. */
+    @SuppressWarnings("unchecked")
+    public static void restoreInvisFade(int entityId, @Nullable Object previous) {
+        Map<Object, Object> states = (Map<Object, Object>) invisFadeStates;
+        if (states == null) {
+            return;
+        }
+        try {
+            if (previous != null) {
+                states.put(entityId, previous);
+            } else {
+                states.remove(entityId);
+            }
+        } catch (RuntimeException e) {
+            invisFadeStates = null;
+        }
     }
 
     /** Townstead's current focus zoom (1 when idle). */
@@ -107,6 +151,15 @@ public final class TownsteadCompat {
         resolved = true;
         if (!loaded()) {
             return;
+        }
+        try {
+            Class<?> c = Class.forName(INVIS_FADE);
+            Field statesField = c.getDeclaredField("STATES");
+            statesField.setAccessible(true);
+            Object value = statesField.get(null);
+            invisFadeStates = value instanceof Map<?, ?> m ? m : null;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            invisFadeStates = null;
         }
         try {
             Class<?> c = Class.forName(FOCUS);
