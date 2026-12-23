@@ -129,7 +129,7 @@ Full player and modpack guides live in the [documentation hub](docs/README.md) (
   ```bash
   ./gradlew test build
   ```
-  The reobfuscated output jar is written to `build/libs/mcaguiplus-0.1.3.jar`.
+  The reobfuscated output jar is written to `build/libs/mcaguiplus-0.1.5.jar`.
 - **Developer Notes:**
   - The five screen adapter classes are generated from `tools/gen_screens.py`.
   - Because MCA's Forge mixins carry hard-coded SRG names without a refmap, MCA cannot load in a ForgeGradle dev client. Building with `-PwithDevCapture` packages the verification-only `src/devclient` tour (`DevCaptureHook`) into a `devcapture`-classified jar for automated screenshots in a production client; this test jar is never shipped.

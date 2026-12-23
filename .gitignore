@@ -1,7 +1,10 @@
 build/
 .gradle/
 run/
+run-gametest/
 Dependencies/
+logs/
+*.log
 *.iml
 .idea/
 .classpath

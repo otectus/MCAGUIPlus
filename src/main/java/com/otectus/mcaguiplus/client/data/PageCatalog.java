@@ -21,6 +21,7 @@ import java.io.Reader;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Dock icons for editor pages, read from every {@code mcaguiplus:gui/pages.json} in the resource stack
@@ -34,6 +35,8 @@ public final class PageCatalog extends SimplePreparableReloadListener<Map<String
     public static final ResourceLocation LOCATION = new ResourceLocation(McaGuiPlusMod.MOD_ID, "gui/pages.json");
 
     private static volatile Map<String, ResourceLocation> icons = Map.of();
+    private static volatile Map<String, ItemStack> iconStacks = new ConcurrentHashMap<>();
+    private static volatile ItemStack fallbackIcon;
 
     @Override
     protected Map<String, ResourceLocation> prepare(ResourceManager manager, ProfilerFiller profiler) {
@@ -63,19 +66,29 @@ public final class PageCatalog extends SimplePreparableReloadListener<Map<String
     @Override
     protected void apply(Map<String, ResourceLocation> map, ResourceManager manager, ProfilerFiller profiler) {
         icons = Map.copyOf(map);
+        iconStacks = new ConcurrentHashMap<>();
     }
 
-    /** Icon for a page id; Townstead's generated gene pages share its stable Character/Features entry. */
+    /**
+     * Cached display icon for a page id; Townstead's generated gene pages share its stable Character/Features entry.
+     * Callers must treat the returned stack as read-only display data.
+     */
     public static ItemStack icon(String page) {
-        ResourceLocation id = icons.get(page);
+        String key = page == null ? "" : page;
+        return iconStacks.computeIfAbsent(key, PageCatalog::resolveIconStack);
+    }
+
+    private static ItemStack resolveIconStack(String page) {
+        Map<String, ResourceLocation> current = icons;
+        ResourceLocation id = current.get(page);
         if (id == null && page.contains(":")) {
-            id = icons.get(page.substring(0, page.indexOf(':')));
+            id = current.get(page.substring(0, page.indexOf(':')));
         }
         if (id == null) {
-            id = icons.get(TownsteadCompat.catalogPage(page));
+            id = current.get(TownsteadCompat.catalogPage(page));
         }
         if (id == null) {
-            id = icons.get("default");
+            id = current.get("default");
         }
         if (id != null) {
             Item item = BuiltInRegistries.ITEM.get(id);
@@ -83,7 +96,16 @@ public final class PageCatalog extends SimplePreparableReloadListener<Map<String
                 return new ItemStack(item);
             }
         }
-        return new ItemStack(Items.PAPER);
+        return fallbackPaper();
+    }
+
+    private static ItemStack fallbackPaper() {
+        ItemStack cached = fallbackIcon;
+        if (cached == null) {
+            cached = new ItemStack(Items.PAPER);
+            fallbackIcon = cached;
+        }
+        return cached;
     }
 
     public static Component title(String page) {

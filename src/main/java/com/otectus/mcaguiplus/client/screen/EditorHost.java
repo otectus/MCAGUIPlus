@@ -60,6 +60,24 @@ public interface EditorHost {
     /** Saves the edit to the server and closes, as MCA's Done button does. */
     void syncAndClose();
 
+    /** Saves the edit to the server without closing the screen. */
+    default void syncVillagerOnly() {
+        syncAndClose();
+    }
+
+    /** Transitions Destiny to its native story/starting-location step. */
+    default void enterNativeDestinyStep() {
+        openPage("destiny");
+    }
+
+    /** Clears all screen widgets before a contributed page adds its own. */
+    default void clearWidgetsForCustomPage() {}
+
+    /** Native (untransformed) pages reported by MCA before any contributor transform. */
+    default String[] nativePages() {
+        return pages();
+    }
+
     /** MCA's own hairstyle application (a style may set several hair layers). */
     void applyHairStyleTo(VillagerLike<?> villager, String styleId);
 
@@ -78,6 +96,14 @@ public interface EditorHost {
     boolean superKeyPressed(int keyCode, int scanCode, int modifiers);
 
     boolean superKeyReleased(int keyCode, int scanCode, int modifiers);
+
+    default boolean superCharTyped(char codePoint, int modifiers) {
+        return false;
+    }
+
+    default void superTick() {}
+
+    default void superRemoved() {}
 
     <T extends AbstractWidget> T addChrome(T widget);
 

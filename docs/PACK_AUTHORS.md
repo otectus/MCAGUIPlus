@@ -6,7 +6,7 @@ This guide covers everything modpack authors and resource-pack creators need to 
 
 ## Modpack & Distribution Notes
 
-- **Client-Only Jar:** Include `mcaguiplus-0.1.2.jar` in client modpack exports alongside **MCA Reborn `7.7+`**. Dedicated server packs do not need MCA GUI+ (though it uses `IGNORESERVERONLY` and `side="CLIENT"` dependencies).
+- **Client-Only Jar:** Include `mcaguiplus-0.1.3.jar` in client modpack exports alongside **MCA Reborn `7.7+`**. Dedicated server packs do not need MCA GUI+ (though it uses `IGNORESERVERONLY` and `side="CLIENT"` dependencies).
 - **Pre-Seeding Config:** Because MCA GUI+ only has a `CLIENT` config (`config/mcaguiplus-client.toml`), place your customized defaults directly in your pack's `config/` folder—not `defaultconfigs/`.
 - **Datapack Status:** MCA GUI+ ships **zero datapack files**—no recipes, item/block tags, loot tables, advancements, or worldgen JSONs.
 - **Resource Pack & KubeJS Overrides:** All visual styling lives in `assets/mcaguiplus/`. Pack makers can ship overrides either in a standard resource pack (`pack_format: 15` for Minecraft `1.20.1`) or directly inside `kubejs/assets/mcaguiplus/` without duplicating untouched sprites or language keys.
@@ -61,7 +61,7 @@ Built-in atlas: `mcaguiplus:textures/gui/theme/vanilla.png` (`256×256`).
 
 | Sprite | Built-In UV | Border | Tile | Purpose |
 |---|---|---|---|---|
-| `panel` | `[0, 0, 16, 16]` | `4` | `false` | Base window frame (fallback for `header`, `details`, `dock`) |
+| `panel` | `[0, 0, 16, 16]` | `3` | `false` | Base window frame (fallback for `header`, `details`, `dock`) |
 | `slot` | `[17, 0, 8, 8]` | `1` | `false` | Inset slot frame (Character Sheet icon slot; fallback for `card`, `tile`, `scroll_track`, `swatch`) |
 | `stage` | `[26, 0, 16, 64]` | `1` | `false` | Dark 3D Preview Stage backdrop (fallback for `well`) |
 | `well` | `[43, 0, 16, 32]` | `1` | `false` | Dark inset backdrop for white MCA/Townstead text (fallback for `editor_well`, `narrative_well`) |
@@ -104,32 +104,35 @@ If a higher-priority pack defines only generic sprites (like `panel`, `details`,
 
 ## Color Slots (`ThemeColor`)
 
+> [!IMPORTANT]
+> Since **`0.1.3`**, the built-in theme uses **dark panels and light lettering** (`#E3DFD4`, `#EDE8DD`, `#BDBAB1`). Resource packs that override only sprites without setting explicit `"colors"` should verify label contrast against their panel textures and adjust `"colors"` accordingly.
+
 All 22 color keys supported under `"colors"` in `theme.json`:
 
-| Key | Built-In `theme.json` | Java Fallback | Used For |
+| Key | Built-In `theme.json` (`0.1.3`) | Java Fallback | Used For |
 |---|---|---|---|
-| `title` | `#404040` | `#404040` | Top header bar page title |
-| `subtitle` | `#6B6B6B` | `#6B6B6B` | Top header subtitle and Character Sheet summary line |
-| `text` | `#404040` | `#404040` | Dock tile labels and Personality description text |
-| `text_muted` | `#6B6B6B` | `#6B6B6B` | Loading status message |
-| `heading` | `#2B2B2B` | `#2B2B2B` | Editor panel heading and Character Sheet section headers |
-| `sheet_name` | `#2B2B2B` | `#2B2B2B` | Character Sheet header character name |
-| `sheet_label` | `#6B6B6B` | `#6B6B6B` | Character Sheet row labels and Genetics gene names |
-| `sheet_value` | `#404040` | `#404040` | Character Sheet row values |
-| `card_title` | `#2B2B2B` | `#2B2B2B` | Trait card titles, Personality name, and Townstead Root name |
-| `card_text` | `#4A4A4A` | `#4A4A4A` | Trait card descriptions and Townstead Root backstory |
-| `empty_text` | `#6B6B6B` | `#6B6B6B` | Empty picker search result text and `None` / `No traits` placeholders |
-| `counter` | `#404040` | `#404040` | Bottom dock page counter (`X / N`) |
-| `stage_text` | `#E0E0E0` | `#E0E0E0` | Primary text over the dark 3D stage |
-| `stage_hint` | `#A0A0A0` | `#A0A0A0` | `"Drag to rotate"`, `"Hover an entry to try it on"`, and player-model hint |
-| `badge_text` | `#FFFFFF` | `#FFFFFF` | Default stage badge text (`Original`, `Trying on`) |
-| `badge_height` | `#AED4FF` | `#AED4FF` | Stage block-height badge text |
-| `badge_age` | `#FFE08A` | `#FFE08A` | Stage age-state and `Preview` badge text |
-| `field_text` | `#E0E0E0` | `#E0E0E0` | Picker search input text |
-| `field_hint` | `#707070` | `#707070` | Picker search placeholder (`Search...`) |
-| `meter_fill` | `#5DA0E0` | `#5DA0E0` | RGB tint multiplied onto `meter_fill` Genetics bars |
-| `catalog_current` | `#FFD84A` | `#FFD84A` | Accent color slot for active catalog entry highlights |
-| `destiny_title` | `#E0E0E0` | `#404040` | Large `"Who are you?"` heading drawn inside Destiny's dark `editor_well` |
+| `title` | `#E3DFD4` | `#E3DFD4` | Top header bar page title |
+| `subtitle` | `#BDBAB1` | `#BDBAB1` | Top header subtitle and Character Sheet summary line |
+| `text` | `#E3DFD4` | `#E3DFD4` | Dock tile labels and Personality description text |
+| `text_muted` | `#BDBAB1` | `#BDBAB1` | Loading status message |
+| `heading` | `#EDE8DD` | `#EDE8DD` | Editor panel heading and Character Sheet section headers |
+| `sheet_name` | `#EDE8DD` | `#EDE8DD` | Character Sheet header character name |
+| `sheet_label` | `#BDBAB1` | `#BDBAB1` | Character Sheet row labels and Genetics gene names |
+| `sheet_value` | `#E3DFD4` | `#E3DFD4` | Character Sheet row values |
+| `card_title` | `#EDE8DD` | `#EDE8DD` | Trait card titles, Personality name, and Townstead Root name |
+| `card_text` | `#D6D2C9` | `#D6D2C9` | Trait card descriptions and Townstead Root backstory |
+| `empty_text` | `#BDBAB1` | `#BDBAB1` | Empty picker search result text and `None` / `No traits` placeholders |
+| `counter` | `#E3DFD4` | `#E3DFD4` | Bottom dock page counter (`X / N`) |
+| `stage_text` | `#E3DFD4` | `#E3DFD4` | Primary text over the dark 3D stage |
+| `stage_hint` | `#BDBAB1` | `#BDBAB1` | `"Drag to rotate"`, `"Hover an entry to try it on"`, and player-model hint |
+| `badge_text` | `#E3DFD4` | `#E3DFD4` | Default stage badge text (`Original`, `Trying on`) |
+| `badge_height` | `#ACBBC7` | `#ACBBC7` | Stage block-height badge text |
+| `badge_age` | `#D0B58A` | `#D0B58A` | Stage age-state and `Preview` badge text |
+| `field_text` | `#E3DFD4` | `#E3DFD4` | Picker search input text |
+| `field_hint` | `#BDBAB1` | `#BDBAB1` | Picker search placeholder (`Search...`) |
+| `meter_fill` | `#ACBBC7` | `#ACBBC7` | RGB tint multiplied onto `meter_fill` Genetics bars |
+| `catalog_current` | `#C7B58E` | `#C7B58E` | Accent color slot for active catalog entry highlights |
+| `destiny_title` | `#E3DFD4` | `#E3DFD4` | Large `"Who are you?"` heading drawn inside Destiny's dark `editor_well` |
 
 ---
 

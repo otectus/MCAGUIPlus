@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 /**
@@ -25,16 +27,25 @@ public class PageTile extends AbstractButton {
     private final String pageId;
     private final ItemStack icon;
     private final boolean selected;
+    private final boolean attention;
     private final Consumer<String> open;
 
     public PageTile(int x, int y, int width, int height, String pageId, boolean selected, Consumer<String> open) {
-        super(x, y, width, height, PageCatalog.title(pageId));
+        this(x, y, width, height, pageId, selected, false, null, null, null, open);
+    }
+
+    public PageTile(int x, int y, int width, int height, String pageId, boolean selected, boolean attention,
+                    @Nullable Component titleOverride, @Nullable Component descOverride,
+                    @Nullable ItemStack iconOverride, Consumer<String> open) {
+        super(x, y, width, height, titleOverride != null ? titleOverride : PageCatalog.title(pageId));
         this.pageId = pageId;
-        this.icon = PageCatalog.icon(pageId);
+        this.icon = (iconOverride != null && !iconOverride.isEmpty()) ? iconOverride : PageCatalog.icon(pageId);
         this.selected = selected;
+        this.attention = attention;
         this.open = open;
-        MutableComponent tip = PageCatalog.title(pageId).copy().withStyle(ChatFormatting.BOLD);
-        Component desc = PageCatalog.description(pageId);
+        Component title = getMessage();
+        MutableComponent tip = title.copy().withStyle(ChatFormatting.BOLD);
+        Component desc = descOverride != null ? descOverride : PageCatalog.description(pageId);
         if (!desc.getString().isEmpty()) {
             tip.append(Component.literal("\n")).append(desc.copy().withStyle(ChatFormatting.GRAY));
         }
@@ -72,9 +83,14 @@ public class PageTile extends AbstractButton {
         GuiRenderUtils.renderIcon(g, icon, iconX, y + (height - 16) / 2);
         if (labeled) {
             var font = Minecraft.getInstance().font;
-            var label = GuiRenderUtils.truncate(font, getMessage(), width - 28);
+            var label = GuiRenderUtils.truncate(font, getMessage(), width - (attention ? 34 : 28));
             GuiRenderUtils.text(g, font, label, x + 24, y + (height - font.lineHeight) / 2 + 1,
                     ThemeColor.TEXT);
+        }
+        if (attention && !selected) {
+            int dx = x + width - 6;
+            int dy = y + 3;
+            g.fill(dx, dy, dx + 3, dy + 3, 0xFFFF6B5B);
         }
         if (selected) {
             g.pose().pushPose();
@@ -87,5 +103,8 @@ public class PageTile extends AbstractButton {
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output) {
         defaultButtonNarrationText(output);
+        if (selected) {
+            output.add(NarratedElementType.USAGE, Component.translatable("gui.mcaguiplus.page.selected"));
+        }
     }
 }

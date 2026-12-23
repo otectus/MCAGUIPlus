@@ -1,5 +1,17 @@
-import os, sys
-OUT = sys.argv[1]
+import os
+import sys
+
+"""
+Synchronized screen scaffold verifier/generator for MCA GUI+ Forge 1.20.1 screens.
+
+Defaults to dry-run check mode (refuses to overwrite files unless `--write` is explicitly passed)
+so PlusDestinyScreen's DestinyPageContributor hooks can never be clobbered accidentally.
+
+Usage:
+  python3 tools/gen_screens.py src/main/java/com/otectus/mcaguiplus/client/screen          # dry-run drift check
+  python3 tools/gen_screens.py src/main/java/com/otectus/mcaguiplus/client/screen --write  # write files
+"""
+
 TEMPLATE = '''package com.otectus.mcaguiplus.client.screen;
 
 import {SUPER_IMPORT};
@@ -79,12 +91,7 @@ public class {NAME} extends {SUPER} implements EditorHost {
     public CompoundTag villagerData() {
         return this.villagerData;
     }
-
-    @Override
-    public String[] pages() {
-        return getPages();
-    }
-
+{PAGES_METHODS}
     @Override
     public boolean pageNav() {
         return shouldShowPageSelection();
@@ -124,7 +131,7 @@ public class {NAME} extends {SUPER} implements EditorHost {
         syncVillagerData();
         onClose();
     }
-
+{DESTINY_ACTIONS}
     @Override
     public void applyHairStyleTo(VillagerLike<?> villager, String styleId) {
         applyHairStyle(villager, styleId);
@@ -221,7 +228,7 @@ public class {NAME} extends {SUPER} implements EditorHost {
     public boolean superKeyReleased(int keyCode, int scanCode, int modifiers) {
         return super.keyReleased(keyCode, scanCode, modifiers);
     }
-
+{DESTINY_LIFECYCLE}
     @Override
     public <T extends AbstractWidget> T addChrome(T widget) {
         return addRenderableWidget(widget);
@@ -250,6 +257,100 @@ public class {NAME} extends {SUPER} implements EditorHost {
 }
 '''
 
+DEFAULT_PAGES = '''
+    @Override
+    public String[] pages() {
+        return getPages();
+    }
+'''
+
+DESTINY_PAGES = '''
+    @Override
+    protected String[] getPages() {
+        String[] nativePages = super.getPages();
+        return skin == null ? nativePages : skin.transformPages(nativePages);
+    }
+
+    @Override
+    public String[] pages() {
+        return getPages();
+    }
+
+    @Override
+    public String[] nativePages() {
+        return super.getPages();
+    }
+
+    @Override
+    public void setVillagerData(CompoundTag villagerData) {
+        boolean wasLoading = "loading".equals(this.page);
+        if (skin != null) {
+            skin.beforeVillagerDataLoaded(villagerData, wasLoading);
+        }
+        super.setVillagerData(villagerData);
+        if (skin != null) {
+            skin.afterVillagerDataLoaded(villagerData, wasLoading);
+        }
+    }
+'''
+
+DESTINY_ACTIONS = '''
+    @Override
+    public void syncVillagerOnly() {
+        syncVillagerData();
+    }
+
+    @Override
+    public void enterNativeDestinyStep() {
+        setPage("destiny");
+    }
+
+    @Override
+    public void clearWidgetsForCustomPage() {
+        clearWidgets();
+    }
+'''
+
+DESTINY_LIFECYCLE = '''
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return skin == null ? super.charTyped(codePoint, modifiers) : skin.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean superCharTyped(char codePoint, int modifiers) {
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public void tick() {
+        if (skin == null) {
+            super.tick();
+        } else {
+            skin.tick();
+        }
+    }
+
+    @Override
+    public void superTick() {
+        super.tick();
+    }
+
+    @Override
+    public void removed() {
+        if (skin == null) {
+            super.removed();
+        } else {
+            skin.removed();
+        }
+    }
+
+    @Override
+    public void superRemoved() {
+        super.removed();
+    }
+'''
+
 REBUILD = '''
     /** MCA calls {@code super.setPage} here, which would bypass the skin; route it through the override instead. */
     @Override
@@ -258,32 +359,60 @@ REBUILD = '''
     }
 '''
 
-screens = [
+SCREENS = [
     dict(NAME='PlusVillagerEditorScreen', SUPER='VillagerEditorScreen', SUPER_IMPORT='forge.net.conczin.mca.client.gui.VillagerEditorScreen',
          TYPE='EDITOR', CTOR_PARAMS='UUID villagerUuid, UUID playerUuid', SUPER_ARGS='villagerUuid, playerUuid', VUUID='villagerUuid',
-         SUPER_SET_PAGE='        super.setPage(page);', EXTRA='',
+         SUPER_SET_PAGE='        super.setPage(page);', PAGES_METHODS=DEFAULT_PAGES, DESTINY_ACTIONS='', DESTINY_LIFECYCLE='', EXTRA='',
          DOC="MCA GUI+ replacement for MCA's full villager editor."),
     dict(NAME='PlusLimitedEditorScreen', SUPER='LimitedVillagerEditorScreen', SUPER_IMPORT='forge.net.conczin.mca.client.gui.LimitedVillagerEditorScreen',
          TYPE='LIMITED', CTOR_PARAMS='UUID villagerUuid, UUID playerUuid', SUPER_ARGS='villagerUuid, playerUuid', VUUID='villagerUuid',
-         SUPER_SET_PAGE="        // MCA's limited editor never clears its widgets, so a data refresh would stack a second name row.\n        clearWidgets();\n        super.setPage(page);", EXTRA='',
+         SUPER_SET_PAGE="        // MCA's limited editor never clears its widgets, so a data refresh would stack a second name row.\n        clearWidgets();\n        super.setPage(page);",
+         PAGES_METHODS=DEFAULT_PAGES, DESTINY_ACTIONS='', DESTINY_LIFECYCLE='', EXTRA='',
          DOC="MCA GUI+ replacement for MCA's limited player editor (name and model)."),
     dict(NAME='PlusDestinyScreen', SUPER='DestinyScreen', SUPER_IMPORT='forge.net.conczin.mca.client.gui.DestinyScreen',
          TYPE='DESTINY', CTOR_PARAMS='UUID playerUuid, boolean allowTeleportation', SUPER_ARGS='playerUuid, allowTeleportation', VUUID='playerUuid',
-         SUPER_SET_PAGE='        super.setPage(page);', EXTRA='',
+         SUPER_SET_PAGE='        super.setPage(page);', PAGES_METHODS=DESTINY_PAGES, DESTINY_ACTIONS=DESTINY_ACTIONS, DESTINY_LIFECYCLE=DESTINY_LIFECYCLE, EXTRA='',
          DOC="MCA GUI+ replacement for MCA's Destiny screen (character creation and starting location)."),
     dict(NAME='PlusCombScreen', SUPER='CombScreen', SUPER_IMPORT='forge.net.conczin.mca.client.gui.CombScreen',
          TYPE='COMB', CTOR_PARAMS='UUID villagerUuid, UUID playerUuid', SUPER_ARGS='villagerUuid, playerUuid', VUUID='villagerUuid',
-         SUPER_SET_PAGE='        super.setPage(page);', EXTRA=REBUILD,
+         SUPER_SET_PAGE='        super.setPage(page);', PAGES_METHODS=DEFAULT_PAGES, DESTINY_ACTIONS='', DESTINY_LIFECYCLE='', EXTRA=REBUILD,
          DOC="MCA GUI+ replacement for MCA's comb (hairstyle picker)."),
     dict(NAME='PlusNeedleScreen', SUPER='NeedleScreen', SUPER_IMPORT='forge.net.conczin.mca.client.gui.NeedleScreen',
          TYPE='NEEDLE', CTOR_PARAMS='UUID villagerUuid, UUID playerUuid', SUPER_ARGS='villagerUuid, playerUuid', VUUID='villagerUuid',
-         SUPER_SET_PAGE='        super.setPage(page);', EXTRA=REBUILD,
+         SUPER_SET_PAGE='        super.setPage(page);', PAGES_METHODS=DEFAULT_PAGES, DESTINY_ACTIONS='', DESTINY_LIFECYCLE='', EXTRA=REBUILD,
          DOC="MCA GUI+ replacement for MCA's needle and thread (clothing picker)."),
 ]
-for s in screens:
-    src = TEMPLATE
-    for k, v in s.items():
-        src = src.replace('{' + k + '}', v)
-    with open(os.path.join(OUT, s['NAME'] + '.java'), 'w') as f:
-        f.write(src)
-    print('wrote', s['NAME'])
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    write_mode = '--write' in sys.argv[1:]
+    if not args:
+        print('Usage: python3 tools/gen_screens.py <out_dir> [--write]', file=sys.stderr)
+        return 2
+    out_dir = args[0]
+    drifted = []
+    for screen in SCREENS:
+        src = TEMPLATE
+        for key, value in screen.items():
+            src = src.replace('{' + key + '}', value)
+        target = os.path.join(out_dir, screen['NAME'] + '.java')
+        existing = open(target, 'r', encoding='utf-8').read() if os.path.exists(target) else None
+        if write_mode:
+            with open(target, 'w', encoding='utf-8') as f:
+                f.write(src)
+            print('wrote', screen['NAME'])
+        else:
+            if existing != src:
+                drifted.append(screen['NAME'])
+                print('DRIFT:', screen['NAME'])
+            else:
+                print('ok:', screen['NAME'])
+    if not write_mode and drifted:
+        print('Dry-run check found drift (pass --write to regenerate):', ', '.join(drifted), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -79,8 +79,31 @@ public class PlusDestinyScreen extends DestinyScreen implements EditorHost {
     }
 
     @Override
+    protected String[] getPages() {
+        String[] nativePages = super.getPages();
+        return skin == null ? nativePages : skin.transformPages(nativePages);
+    }
+
+    @Override
     public String[] pages() {
         return getPages();
+    }
+
+    @Override
+    public String[] nativePages() {
+        return super.getPages();
+    }
+
+    @Override
+    public void setVillagerData(CompoundTag villagerData) {
+        boolean wasLoading = "loading".equals(this.page);
+        if (skin != null) {
+            skin.beforeVillagerDataLoaded(villagerData, wasLoading);
+        }
+        super.setVillagerData(villagerData);
+        if (skin != null) {
+            skin.afterVillagerDataLoaded(villagerData, wasLoading);
+        }
     }
 
     @Override
@@ -121,6 +144,21 @@ public class PlusDestinyScreen extends DestinyScreen implements EditorHost {
     public void syncAndClose() {
         syncVillagerData();
         onClose();
+    }
+
+    @Override
+    public void syncVillagerOnly() {
+        syncVillagerData();
+    }
+
+    @Override
+    public void enterNativeDestinyStep() {
+        setPage("destiny");
+    }
+
+    @Override
+    public void clearWidgetsForCustomPage() {
+        clearWidgets();
     }
 
     @Override
@@ -218,6 +256,44 @@ public class PlusDestinyScreen extends DestinyScreen implements EditorHost {
     @Override
     public boolean superKeyReleased(int keyCode, int scanCode, int modifiers) {
         return super.keyReleased(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return skin == null ? super.charTyped(codePoint, modifiers) : skin.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean superCharTyped(char codePoint, int modifiers) {
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public void tick() {
+        if (skin == null) {
+            super.tick();
+        } else {
+            skin.tick();
+        }
+    }
+
+    @Override
+    public void superTick() {
+        super.tick();
+    }
+
+    @Override
+    public void removed() {
+        if (skin == null) {
+            super.removed();
+        } else {
+            skin.removed();
+        }
+    }
+
+    @Override
+    public void superRemoved() {
+        super.removed();
     }
 
     @Override

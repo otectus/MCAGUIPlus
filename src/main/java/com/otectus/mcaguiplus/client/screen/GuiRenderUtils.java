@@ -19,7 +19,18 @@ import java.util.Optional;
  * Shared theme-driven drawing helpers. All surfaces come from {@link GuiTheme} sprites.
  */
 public final class GuiRenderUtils {
+    private static volatile ItemStack fallbackIcon;
+
     private GuiRenderUtils() {}
+
+    private static ItemStack fallbackPaper() {
+        ItemStack cached = fallbackIcon;
+        if (cached == null) {
+            cached = new ItemStack(Items.PAPER);
+            fallbackIcon = cached;
+        }
+        return cached;
+    }
 
     public static void sprite(GuiGraphics g, String name, EditorLayout.Rect r) {
         GuiTheme.get().draw(g, name, r.x, r.y, r.w, r.h);
@@ -54,6 +65,12 @@ public final class GuiRenderUtils {
         g.drawString(font, text, x, y, theme.color(color), theme.stageTextShadow());
     }
 
+    /** Formatted text drawn over the dark preview stage (uses the stage shadow flag). */
+    public static void stageText(GuiGraphics g, Font font, FormattedCharSequence text, int x, int y, ThemeColor color) {
+        GuiTheme theme = GuiTheme.get();
+        g.drawString(font, text, x, y, theme.color(color), theme.stageTextShadow());
+    }
+
     /** Small label plate drawn with the theme's {@code badge} sprite. Returns its width. */
     public static int drawBadge(GuiGraphics g, Font font, Component text, int x, int y, ThemeColor textColor) {
         int w = badgeWidth(font, text);
@@ -69,11 +86,11 @@ public final class GuiRenderUtils {
     }
 
     public static void renderIcon(GuiGraphics g, ItemStack stack, int x, int y) {
-        ItemStack toRender = (stack == null || stack.isEmpty()) ? new ItemStack(Items.PAPER) : stack;
+        ItemStack toRender = (stack == null || stack.isEmpty()) ? fallbackPaper() : stack;
         try {
             g.renderItem(toRender, x, y);
         } catch (Throwable t) {
-            g.renderItem(new ItemStack(Items.PAPER), x, y);
+            g.renderItem(fallbackPaper(), x, y);
         }
     }
 

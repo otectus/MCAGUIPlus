@@ -19,6 +19,7 @@ MCA GUI+ is built to drop cleanly into existing **MCA Reborn** modpacks without 
 - **Low-Priority Event Ordering:** `ClientHooks` listens on `ScreenEvent.Opening` at `EventPriority.LOW`. Mods that cancel, defer, or wrap MCA's Destiny or editor screens at higher priority (for example, **RunecraftCore** deferring Destiny during character creation) keep priority.
 - **Safe Reflection Guard (`McaEditorAccess`):** At screen open, MCA GUI+ verifies that MCA exposes the required private fields and methods (`villagerUUID`, `playerUUID`, `renderPreviewEntity`, `hoveredClothingId`, `getFilteredSelection`, `getSelectionItemsPerPage`, `clothingPage`, `getLayeredHairCategory`). If any hook is missing or throws an error, MCA GUI+ logs a warning/error and leaves MCA's native screen open.
 - **Non-Editor MCA Screens Untouched:** Villager interaction wheels, dialogue screens, trading, blueprint/town management, family tree, and whistle GUIs are not modified. Add-ons that expand villager conversation or quests (such as **MCA: Conversations**, **MCA: Quests**, **MCA: Reputation**, **MCA: Crime**, or **MCA: Kingdoms**) work alongside MCA GUI+ without overlap.
+- **Client-Only Destiny Contributor API (`0.1.5+`):** Companion mods can optionally register a `com.otectus.mcaguiplus.client.api.DestinyPageContributor` via `DestinyPageRegistry` to prepend/reorder Destiny tabs, host custom pages and sheets, fold concise identity summaries into the native Character Sheet, customize the 3D stage preview, and gate the unified **Accept** button before resuming MCA's native Destiny step. Standalone MCA GUI+ has zero contributors registered and keeps all native pages and flows unchanged.
 
 ---
 
@@ -30,7 +31,7 @@ MCA GUI+ has **no hard dependency** on Townstead, but automatically enables six 
    - `RootPickerMixin` (`com.aetherianartificer.townstead.client.gui.root.RootPicker#build`)
    - `AspectPageMixin` (`com.aetherianartificer.townstead.client.gui.aspect.AspectPage#build`)
    - `ControlColumnMixin` (`com.aetherianartificer.townstead.client.gui.character.ControlColumn#<init>(IIII)V`)
-   - These `@Pseudo` mixins expand Townstead's Roots picker, Aspects page, and Character gene columns from Townstead's fixed height (`172–185 px`) to fill the full available height inside MCA GUI+'s framed editor panel (`EditorSkin.availableHeight`), while keeping Townstead's own `6 px` scrollbar slack (`CONTENT_SLACK = 6`).
+   - These three `@Pseudo` mixins are marked optional (`0.1.3+`) so if a Townstead update reshapes those pages, MCA GUI+ gracefully gives up the extra panel height instead of failing to launch. They normally expand Townstead's Roots picker, Aspects page, and Character gene columns from Townstead's fixed height (`172–185 px`) to fill the full available height inside MCA GUI+'s framed editor panel (`EditorSkin.availableHeight`), while keeping Townstead's own `6 px` scrollbar slack (`CONTENT_SLACK = 6`).
 2. **Gene-Slider Camera Focus (`TownsteadCompat.focusZoom` / `focusHeight`):**
    - Reads Townstead's `EditorPreviewFocus.zoomNow()` and `heightNow()` via guarded reflection so adjusting a Townstead gene slider zooms the 3D Preview Stage smoothly onto the targeted body part.
 3. **Live Root Metadata in Character Sheet (`TownsteadCompat.rootInfo`):**

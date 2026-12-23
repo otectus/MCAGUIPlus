@@ -5,15 +5,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.fml.ModList;
 
 import javax.annotation.Nullable;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Optional, reflection-only hooks into Townstead (a third-party MCA expansion). Townstead's gene sliders ask its
- * {@code EditorPreviewFocus} to zoom the preview onto the edited body part; MCA's own preview never reads it, so
- * MCA GUI+ honours it in its stage. Absent Townstead, or a Townstead without that class, the camera is unchanged.
+ * Optional, reflection-only hooks into Townstead (a third-party MCA expansion), cached as {@link MethodHandle}s
+ * once on first use. Townstead's gene sliders ask its {@code EditorPreviewFocus} to zoom the preview onto the
+ * edited body part; MCA's own preview never reads it, so MCA GUI+ honours it in its stage. Absent Townstead, or
+ * a Townstead without that class, the camera is unchanged.
  */
 public final class TownsteadCompat {
     private static final String FOCUS = "com.aetherianartificer.townstead.client.gui.character.EditorPreviewFocus";
@@ -22,22 +24,21 @@ public final class TownsteadCompat {
     private static final String ROOT_ENTRY = "com.aetherianartificer.townstead.root.RootCatalogEntry";
     private static final String CHARACTER_RESOLVER = "com.aetherianartificer.townstead.client.gui.character.CharacterEditorResolver";
     private static final String INVIS_FADE = "com.aetherianartificer.townstead.client.species.InvisFade";
+    private static final MethodHandles.Lookup LOOKUP = MethodHandles.publicLookup();
     private static boolean resolved;
-    @Nullable
-    private static Method zoomNow;
-    @Nullable
-    private static Method heightNow;
-    @Nullable private static Method resolveRoot;
-    @Nullable private static Method findRoot;
-    @Nullable private static Method rootName;
-    @Nullable private static Method rootSpecies;
-    @Nullable private static Method rootAncestry;
-    @Nullable private static Method rootLineage;
-    @Nullable private static Method rootBackstory;
-    @Nullable private static Method expressedGenes;
-    @Nullable private static Method resolveCharacter;
-    @Nullable private static Method characterByPage;
-    @Nullable private static Method characterLabel;
+    @Nullable private static MethodHandle zoomNow;
+    @Nullable private static MethodHandle heightNow;
+    @Nullable private static MethodHandle resolveRoot;
+    @Nullable private static MethodHandle findRoot;
+    @Nullable private static MethodHandle rootName;
+    @Nullable private static MethodHandle rootSpecies;
+    @Nullable private static MethodHandle rootAncestry;
+    @Nullable private static MethodHandle rootLineage;
+    @Nullable private static MethodHandle rootBackstory;
+    @Nullable private static MethodHandle expressedGenes;
+    @Nullable private static MethodHandle resolveCharacter;
+    @Nullable private static MethodHandle characterByPage;
+    @Nullable private static MethodHandle characterLabel;
     @Nullable private static Map<?, ?> invisFadeStates;
 
     /** Display metadata synced by Townstead for the Root currently worn by an entity. */
@@ -92,13 +93,13 @@ public final class TownsteadCompat {
     /** Townstead's current focus zoom (1 when idle). */
     public static float focusZoom() {
         resolve();
-        return invokeFloat(zoomNow, 1.0F);
+        return invokeStaticFloat(zoomNow, 1.0F);
     }
 
     /** Townstead's current focus height as a fraction of the body (0.5 when idle). */
     public static float focusHeight() {
         resolve();
-        return invokeFloat(heightNow, 0.5F);
+        return invokeStaticFloat(heightNow, 0.5F);
     }
 
     /** Townstead groups its generated gene pages under one Character/Features dock page. */
@@ -118,10 +119,10 @@ public final class TownsteadCompat {
             return null;
         }
         resolve();
-        Object expressed = call(expressedGenes, null, entity);
-        Object layout = call(resolveCharacter, null, rootEntry(entity), expressed == null ? Set.of() : expressed);
-        Object tab = call(characterByPage, layout, page);
-        Object label = call(characterLabel, tab);
+        Object expressed = invokeStatic1(expressedGenes, entity);
+        Object layout = invokeStatic2(resolveCharacter, rootEntry(entity), expressed == null ? Set.of() : expressed);
+        Object tab = invokeInstance1(characterByPage, layout, page);
+        Object label = invokeInstance0(characterLabel, tab);
         return label instanceof Component c ? c : null;
     }
 
@@ -132,11 +133,11 @@ public final class TownsteadCompat {
             return null;
         }
         resolve();
-        Object idValue = call(resolveRoot, null, entity);
+        Object idValue = invokeStatic1(resolveRoot, entity);
         if (!(idValue instanceof String id) || id.isBlank()) {
             return null;
         }
-        Object root = call(findRoot, null, id);
+        Object root = invokeStatic1(findRoot, id);
         if (root == null) {
             return null;
         }
@@ -163,8 +164,8 @@ public final class TownsteadCompat {
         }
         try {
             Class<?> c = Class.forName(FOCUS);
-            zoomNow = c.getMethod("zoomNow");
-            heightNow = c.getMethod("heightNow");
+            zoomNow = LOOKUP.unreflect(c.getMethod("zoomNow"));
+            heightNow = LOOKUP.unreflect(c.getMethod("heightNow"));
         } catch (ReflectiveOperationException | LinkageError e) {
             zoomNow = null;
             heightNow = null;
@@ -173,13 +174,13 @@ public final class TownsteadCompat {
             Class<?> store = Class.forName(ROOT_STORE);
             Class<?> catalog = Class.forName(ROOT_CATALOG);
             Class<?> entry = Class.forName(ROOT_ENTRY);
-            resolveRoot = store.getMethod("resolve", LivingEntity.class);
-            findRoot = catalog.getMethod("origin", String.class);
-            rootName = entry.getMethod("name");
-            rootSpecies = entry.getMethod("speciesName");
-            rootAncestry = entry.getMethod("ancestryName");
-            rootLineage = entry.getMethod("lineageName");
-            rootBackstory = entry.getMethod("backstory");
+            resolveRoot = LOOKUP.unreflect(store.getMethod("resolve", LivingEntity.class));
+            findRoot = LOOKUP.unreflect(catalog.getMethod("origin", String.class));
+            rootName = LOOKUP.unreflect(entry.getMethod("name"));
+            rootSpecies = LOOKUP.unreflect(entry.getMethod("speciesName"));
+            rootAncestry = LOOKUP.unreflect(entry.getMethod("ancestryName"));
+            rootLineage = LOOKUP.unreflect(entry.getMethod("lineageName"));
+            rootBackstory = LOOKUP.unreflect(entry.getMethod("backstory"));
         } catch (ReflectiveOperationException | LinkageError ignored) {
             return;
         }
@@ -188,47 +189,98 @@ public final class TownsteadCompat {
             Class<?> resolver = Class.forName(CHARACTER_RESOLVER);
             Class<?> resolvedLayout = Class.forName(CHARACTER_RESOLVER + "$Resolved");
             Class<?> tab = Class.forName(CHARACTER_RESOLVER + "$Tab");
-            expressedGenes = Class.forName(ROOT_STORE).getMethod("expressedGenes", LivingEntity.class);
-            resolveCharacter = resolver.getMethod("resolveOrDefault", entry, Set.class);
-            characterByPage = resolvedLayout.getMethod("byPage", String.class);
-            characterLabel = tab.getMethod("label");
+            expressedGenes = LOOKUP.unreflect(Class.forName(ROOT_STORE).getMethod("expressedGenes", LivingEntity.class));
+            resolveCharacter = LOOKUP.unreflect(resolver.getMethod("resolveOrDefault", entry, Set.class));
+            characterByPage = LOOKUP.unreflect(resolvedLayout.getMethod("byPage", String.class));
+            characterLabel = LOOKUP.unreflect(tab.getMethod("label"));
         } catch (ReflectiveOperationException | LinkageError e) {
             resolveCharacter = characterByPage = characterLabel = null;
         }
     }
 
-    private static float invokeFloat(@Nullable Method m, float fallback) {
-        if (m == null) {
+    private static float invokeStaticFloat(@Nullable MethodHandle h, float fallback) {
+        if (h == null) {
             return fallback;
         }
         try {
-            Object v = m.invoke(null);
+            Object v = h.invoke();
             return v instanceof Float f && Float.isFinite(f) ? f : fallback;
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (Throwable t) {
+            if (t instanceof Error err) {
+                throw err;
+            }
             return fallback;
         }
     }
 
     @Nullable
     private static Object rootEntry(LivingEntity entity) {
-        Object id = call(resolveRoot, null, entity);
-        return id instanceof String s && !s.isBlank() ? call(findRoot, null, s) : null;
+        Object id = invokeStatic1(resolveRoot, entity);
+        return id instanceof String s && !s.isBlank() ? invokeStatic1(findRoot, s) : null;
     }
 
     @Nullable
-    private static Object call(@Nullable Method method, @Nullable Object target, Object... args) {
-        if (method == null || (target == null && !java.lang.reflect.Modifier.isStatic(method.getModifiers()))) {
+    private static Object invokeStatic1(@Nullable MethodHandle h, @Nullable Object a) {
+        if (h == null) {
             return null;
         }
         try {
-            return method.invoke(target, args);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return h.invoke(a);
+        } catch (Throwable t) {
+            if (t instanceof Error err) {
+                throw err;
+            }
             return null;
         }
     }
 
-    private static String string(@Nullable Method method, Object target) {
-        Object value = call(method, target);
+    @Nullable
+    private static Object invokeStatic2(@Nullable MethodHandle h, @Nullable Object a, @Nullable Object b) {
+        if (h == null) {
+            return null;
+        }
+        try {
+            return h.invoke(a, b);
+        } catch (Throwable t) {
+            if (t instanceof Error err) {
+                throw err;
+            }
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Object invokeInstance0(@Nullable MethodHandle h, @Nullable Object target) {
+        if (h == null || target == null) {
+            return null;
+        }
+        try {
+            return h.invoke(target);
+        } catch (Throwable t) {
+            if (t instanceof Error err) {
+                throw err;
+            }
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Object invokeInstance1(@Nullable MethodHandle h, @Nullable Object target, @Nullable Object a) {
+        if (h == null || target == null) {
+            return null;
+        }
+        try {
+            return h.invoke(target, a);
+        } catch (Throwable t) {
+            if (t instanceof Error err) {
+                throw err;
+            }
+            return null;
+        }
+    }
+
+    private static String string(@Nullable MethodHandle handle, Object target) {
+        Object value = invokeInstance0(handle, target);
         return value instanceof String s ? s : "";
     }
 }

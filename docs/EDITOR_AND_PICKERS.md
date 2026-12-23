@@ -61,6 +61,8 @@ The stage renders the edited villager—or your own player entity when editing y
 ### 4. Live Character Sheet (Right Column)
 When `showCharacterSheet` is enabled in config and the window is wide enough to fit both the Stage (`>= 120 px`) and Character Sheet (`>= 150 px`) alongside the Editor Panel (`197 px`), the scrollable Character Sheet updates live with every change:
 
+![Visual Clothing Picker grid showcasing clickable outfit thumbnails and search filtering](/screenshots/docs/mca-gui-plus/visual-clothing-picker-grid.webp "Search and preview village outfits visually across 3D character portraits.")
+
 | Section | Visibility | What It Shows |
 |---|---|---|
 | **Header** | Always | Inset `slot` with player head (self) or male/female MCA villager spawn egg, bold name (or `Unnamed`), and summary (`<Age> <Gender> · <Profession or Player>`). |
@@ -90,6 +92,8 @@ MCA GUI+ adapts smoothly from `1920×1080` ultrawide down to `320×240` minimum 
 
 Opening **Clothes** (`clothing`), **Skin** (`skin`), **Hair** (`hair`), **Layered Hair** (`hair_*`), **Comb**, or **Needle & Thread** switches the workspace to **Selection Mode**:
 
+![Visual Hairstyle Picker modal rendering dozens of clickable 3D villager bust previews](/screenshots/docs/mca-gui-plus/visual-hairstyle-picker-grid.webp "Browse every hairstyle visually as live rendered previews instead of guessing numeric IDs.")
+
 - **Header Controls:** Right-aligned inside the top header bar are the themed **Search** box (`Ctrl+F` or `/`), **Masculine** / **Feminine** toggle buttons, and the **Advanced Hair** (or **Library**) button when available. If both **Advanced Hair** and **Library** appear on the same screen, **Advanced Hair** stays in the header and **Library** docks neatly in the bottom bar.
 - **Non-Overlapping Grid (`CatalogOverlay`):**
   - **Normal Pickers (`clothing`, `skin`, `hair`):** Preserves MCA's 17-entry page structure as **rows of 8 and 9**, scaling cell sizes up to `64×108 px` on large screens and shrinking proportionally down to `320×240` with zero overlap.
@@ -103,6 +107,8 @@ Opening **Clothes** (`clothing`), **Skin** (`skin`), **Hair** (`hair`), **Layere
 ## Destiny Narrative & Location Pages
 
 On **Destiny**, switching to the **Location** (`destiny`) or **Your Story** (`story`) pages activates **Narrative Mode**:
+
+![Restyled Destiny Who Are You screen with aligned Feminine, Masculine, and model selectors](/screenshots/docs/mca-gui-plus/destiny-character-creation-screen.webp "Unified Destiny screen styling at character creation.")
 
 - Centers a wide framed `narrative` panel (`330–640 px` wide) backed by a dark `narrative_well` inset for high-contrast reading and selection buttons.
 - When horizontal space allows (`stageW >= 110 px`), keeps your **3D Preview Stage** visible alongside the narrative panel with its **Spin / Follow / Reset** controls.

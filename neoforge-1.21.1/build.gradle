@@ -1,0 +1,228 @@
+plugins {
+    id 'java-library'
+    id 'eclipse'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+
+version = "${mod_version}+${minecraft_version}"
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-neoforge"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client {
+            client()
+            gameDirectory = file(project.findProperty('clientRunDir') ?: 'run-client')
+        }
+        server {
+            server()
+            gameDirectory = file(project.findProperty('serverRunDir') ?: 'run-server')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.test)
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://maven.conczin.net/Artifacts'
+        content { includeGroup 'net.conczin.mca' }
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    def localMcaJar = file("${projectDir}/Dependencies/mca-neoforge-${mca_version}.jar")
+    if (localMcaJar.isFile()) {
+        compileOnly files(localMcaJar)
+        localRuntime files(localMcaJar)
+        testImplementation files(localMcaJar)
+    } else {
+        compileOnly("net.conczin.mca:mca-neoforge:${mca_version}") { transitive = false }
+        localRuntime("net.conczin.mca:mca-neoforge:${mca_version}") { transitive = false }
+        testImplementation("net.conczin.mca:mca-neoforge:${mca_version}") { transitive = false }
+    }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    from('project-icon.png')
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neoforge_version       : neoforge_version,
+            neoforge_version_range : neoforge_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : project.version.toString(),
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            mca_version_range      : mca_version_range
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    from(file('LICENSE')) {
+        into 'META-INF'
+    }
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'mcaguiplus.mcaVersionRange', mca_version_range
+    systemProperty 'mcaguiplus.neoforgeVersionRange', neoforge_version_range
+}
+
+tasks.register('verifyProductionJar') {
+    group = 'verification'
+    description = 'Verifies NeoForge 1.21.1 packaging, Java 21 bytecode, zero Forge/SRG leaks, and zero client class references in common entrypoints.'
+    dependsOn tasks.named('jar')
+    def builtJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    inputs.file(builtJar)
+    doLast {
+        def jarFile = builtJar.get().asFile
+        if (!jarFile.isFile()) {
+            throw new GradleException("Production jar does not exist: ${jarFile}")
+        }
+        new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+            def meta = zip.getEntry('META-INF/neoforge.mods.toml')
+            if (meta == null) {
+                throw new GradleException("${jarFile.name} is missing META-INF/neoforge.mods.toml")
+            }
+            def tomlText = zip.getInputStream(meta).getText('UTF-8')
+            if (tomlText.contains('$' + '{')
+                    || !tomlText.contains("version=\"${project.version}\"")
+                    || !tomlText.contains('modId="neoforge"')
+                    || !tomlText.contains("versionRange=\"${neoforge_version_range}\"")
+                    || !tomlText.contains("versionRange=\"${mca_version_range}\"")
+                    || !tomlText.contains('config="mcaguiplus.mixins.json"')) {
+                throw new GradleException("${jarFile.name}: META-INF/neoforge.mods.toml is unexpanded or missing required declarations")
+            }
+
+            def mixinsEntry = zip.getEntry('mcaguiplus.mixins.json')
+            if (mixinsEntry == null) {
+                throw new GradleException("${jarFile.name} is missing mcaguiplus.mixins.json")
+            }
+            def mixinsText = zip.getInputStream(mixinsEntry).getText('UTF-8')
+            if (mixinsText.contains('"refmap"')
+                    || !mixinsText.contains('"required": false')
+                    || !mixinsText.contains('"defaultRequire": 0')
+                    || !mixinsText.contains('"JAVA_21"')
+                    || !mixinsText.contains('com.otectus.mcaguiplus.mixin.TownsteadMixinPlugin')) {
+                throw new GradleException("${jarFile.name}: mcaguiplus.mixins.json must be optional, JAVA_21, refmap-free, and plugin-gated")
+            }
+
+            def requiredEntries = [
+                    'META-INF/LICENSE',
+                    'pack.mcmeta',
+                    'project-icon.png',
+                    'assets/mcaguiplus/gui/theme.json',
+                    'assets/mcaguiplus/gui/pages.json',
+                    'assets/mcaguiplus/lang/en_us.json',
+                    'assets/mcaguiplus/textures/gui/theme/vanilla.png',
+                    'com/otectus/mcaguiplus/McaGuiPlusMod.class',
+                    'com/otectus/mcaguiplus/client/McaGuiPlusClient.class',
+                    'com/otectus/mcaguiplus/mixin/TownsteadMixinPlugin.class',
+                    'com/otectus/mcaguiplus/mixin/AspectPageMixin.class',
+                    'com/otectus/mcaguiplus/mixin/RootPickerMixin.class',
+                    'com/otectus/mcaguiplus/mixin/ControlColumnMixin.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusVillagerEditorScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusDestinyScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusLimitedEditorScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusCombScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusNeedleScreen.class'
+            ]
+            requiredEntries.each { req ->
+                if (zip.getEntry(req) == null) {
+                    throw new GradleException("${jarFile.name} is missing required entry ${req}")
+                }
+            }
+
+            def commonClasses = [
+                    'com/otectus/mcaguiplus/McaGuiPlusMod.class',
+                    'com/otectus/mcaguiplus/config/McaGuiPlusConfig.class',
+                    'com/otectus/mcaguiplus/mixin/TownsteadMixinPlugin.class'
+            ]
+
+            zip.entries().each { entry ->
+                if (entry.name.endsWith('.jar') || entry.name == 'META-INF/mods.toml' || entry.name.endsWith('Test.class')) {
+                    throw new GradleException("Unexpected production entry ${entry.name} in ${jarFile.name}")
+                }
+                if (entry.name.endsWith('.class')) {
+                    byte[] bytes = zip.getInputStream(entry).bytes
+                    int major = (bytes[6] & 255) * 256 + (bytes[7] & 255)
+                    if (major != 65) {
+                        throw new GradleException("${entry.name} is not a Java 21 class (major ${major})")
+                    }
+                    String raw = new String(bytes, 'ISO-8859-1')
+                    if (raw.contains('net/minecraftforge') || raw.contains('net.minecraftforge')) {
+                        throw new GradleException("${entry.name} references net.minecraftforge")
+                    }
+                    if (raw.contains('forge/net/conczin/mca')) {
+                        throw new GradleException("${entry.name} references Forge MCA package root")
+                    }
+                    if (raw =~ /[mf]_\d+_/) {
+                        throw new GradleException("${entry.name} carries SRG member names on NeoForge 1.21.1")
+                    }
+                    if (commonClasses.contains(entry.name) && raw.contains('net/minecraft/client/')) {
+                        throw new GradleException("Common/dedicated-server class ${entry.name} references net/minecraft/client/")
+                    }
+                }
+            }
+        }
+        logger.lifecycle("Verified NeoForge production jar: ${jarFile.name}")
+    }
+}
+
+tasks.named('build').configure {
+    dependsOn 'verifyProductionJar'
+}

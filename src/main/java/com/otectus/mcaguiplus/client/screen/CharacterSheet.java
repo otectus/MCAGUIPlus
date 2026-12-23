@@ -1,5 +1,6 @@
 package com.otectus.mcaguiplus.client.screen;
 
+import com.otectus.mcaguiplus.client.api.DestinyPageContributor;
 import com.otectus.mcaguiplus.client.compat.TownsteadCompat;
 import com.otectus.mcaguiplus.client.data.PageCatalog;
 import com.otectus.mcaguiplus.client.theme.GuiTheme;
@@ -46,6 +47,11 @@ public final class CharacterSheet {
             Genetics.SIZE, Genetics.WIDTH, Genetics.BREAST, Genetics.MELANIN, Genetics.HEMOGLOBIN,
             Genetics.EUMELANIN, Genetics.PHEOMELANIN, Genetics.EYE_BRIGHTNESS, Genetics.VOICE, Genetics.VOICE_TONE
     };
+    private static final ResourceLocation FEMALE_EGG_ID = new ResourceLocation("mca", "female_villager_spawn_egg");
+    private static final ResourceLocation MALE_EGG_ID = new ResourceLocation("mca", "male_villager_spawn_egg");
+    @Nullable private static volatile ItemStack cachedPlayerIcon;
+    @Nullable private static volatile ItemStack cachedFemaleEggIcon;
+    @Nullable private static volatile ItemStack cachedMaleEggIcon;
 
     private record Hover(EditorLayout.Rect rect, List<Component> lines) {}
 
@@ -57,7 +63,12 @@ public final class CharacterSheet {
     private boolean draggingBar;
 
     public record Data(Component name, VillagerEntityMCA villager, boolean player, @Nullable CompoundTag villagerData,
-                       VillagerLike.PlayerModel model) {}
+                       VillagerLike.PlayerModel model, List<DestinyPageContributor.SheetSummaryEntry> identitySummary) {
+        public Data(Component name, VillagerEntityMCA villager, boolean player, @Nullable CompoundTag villagerData,
+                    VillagerLike.PlayerModel model) {
+            this(name, villager, player, villagerData, model, List.of());
+        }
+    }
 
     public void render(GuiGraphics g, Font font, EditorLayout.Rect panel, Data data, int mouseX, int mouseY) {
         hovers.clear();
@@ -109,7 +120,22 @@ public final class CharacterSheet {
         int y = top;
         boolean visibleBand;
 
-        if (root != null) {
+        if (data.identitySummary() != null && !data.identitySummary().isEmpty()) {
+            y = heading(g, font, Component.translatable("gui.mcaguiplus.sheet.identity"), x, y, w, draw);
+            for (DestinyPageContributor.SheetSummaryEntry entry : data.identitySummary()) {
+                y = row(g, font, entry.label(), entry.value(), x, y, w, draw);
+                if (entry.detail() != null && !entry.detail().getString().isBlank()) {
+                    if (draw && y + font.lineHeight >= viewport.y && y <= viewport.bottom()) {
+                        GuiRenderUtils.text(g, font, GuiRenderUtils.truncate(font, entry.detail(), w - 6), x + 4, y, ThemeColor.TEXT_MUTED);
+                    }
+                    y += font.lineHeight + 2;
+                }
+            }
+            y += 4;
+        }
+
+        boolean suppressDuplicateRoot = data.identitySummary() != null && !data.identitySummary().isEmpty();
+        if (root != null && !suppressDuplicateRoot) {
             y = heading(g, font, Component.translatable("gui.mcaguiplus.sheet.root"), x, y, w, draw);
             if (draw) {
                 GuiRenderUtils.text(g, font, GuiRenderUtils.truncate(font,
@@ -377,11 +403,29 @@ public final class CharacterSheet {
 
     private static ItemStack icon(VillagerEntityMCA v, boolean player) {
         if (player) {
-            return new ItemStack(Items.PLAYER_HEAD);
+            ItemStack cached = cachedPlayerIcon;
+            if (cached == null) {
+                cached = new ItemStack(Items.PLAYER_HEAD);
+                cachedPlayerIcon = cached;
+            }
+            return cached;
         }
-        String egg = v.getGenetics().getGender() == Gender.FEMALE ? "female_villager_spawn_egg" : "male_villager_spawn_egg";
-        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation("mca", egg));
-        return new ItemStack(item == Items.AIR ? Items.VILLAGER_SPAWN_EGG : item);
+        if (v.getGenetics().getGender() == Gender.FEMALE) {
+            ItemStack cached = cachedFemaleEggIcon;
+            if (cached == null) {
+                Item item = BuiltInRegistries.ITEM.get(FEMALE_EGG_ID);
+                cached = new ItemStack(item == Items.AIR ? Items.VILLAGER_SPAWN_EGG : item);
+                cachedFemaleEggIcon = cached;
+            }
+            return cached;
+        }
+        ItemStack cached = cachedMaleEggIcon;
+        if (cached == null) {
+            Item item = BuiltInRegistries.ITEM.get(MALE_EGG_ID);
+            cached = new ItemStack(item == Items.AIR ? Items.VILLAGER_SPAWN_EGG : item);
+            cachedMaleEggIcon = cached;
+        }
+        return cached;
     }
 
     /** MCA files jobless outfits under a "none" profession folder; show those as casual wear. */

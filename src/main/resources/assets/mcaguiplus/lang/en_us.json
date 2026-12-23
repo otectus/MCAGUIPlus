@@ -22,7 +22,9 @@
   "gui.mcaguiplus.nav.next": "Next page",
   "gui.mcaguiplus.search.hint": "Search...",
   "gui.mcaguiplus.catalog.empty": "Nothing matches this search.",
+  "gui.mcaguiplus.catalog.current": "Current",
   "gui.mcaguiplus.preview.height": "%s blocks",
+  "gui.mcaguiplus.preview.unavailable": "Preview unavailable",
   "gui.mcaguiplus.preview.drag_hint": "Drag to rotate",
   "gui.mcaguiplus.preview.spin.on": "Spin: On",
   "gui.mcaguiplus.preview.spin.off": "Spin: Off",
@@ -59,5 +61,10 @@
   "gui.mcaguiplus.sheet.none": "None",
   "gui.mcaguiplus.preview.trying": "Trying on",
   "gui.mcaguiplus.preview.hover_hint": "Hover an entry to try it on",
-  "gui.mcaguiplus.sheet.casual": "Casual"
+  "gui.mcaguiplus.sheet.casual": "Casual",
+  "gui.mcaguiplus.sheet.identity": "Identity",
+  "gui.mcaguiplus.page.selected": "Selected",
+  "gui.mcaguiplus.button.next": "Next",
+  "gui.mcaguiplus.accept.name_required": "Enter a character name under General.",
+  "gui.mcaguiplus.accept.committing": "Confirming..."
 }

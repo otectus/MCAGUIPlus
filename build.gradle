@@ -46,6 +46,11 @@ minecraft {
 
 repositories {
     mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
     ivy {
         url = uri("${projectDir}/Dependencies")
         patternLayout { artifact '[artifact]-[revision](-[classifier]).[ext]' }
@@ -58,7 +63,12 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // Compile-only: the editor screens this mod subclasses. Never bundled; MCA is a required runtime mod.
-    compileOnly fg.deobf("local.deps:minecraft-comes-alive:${mca_dep_version}:universal")
+    def localMcaJar = file("${projectDir}/Dependencies/minecraft-comes-alive-${mca_dep_version}-universal.jar")
+    def mcaDep = localMcaJar.isFile()
+            ? fg.deobf("local.deps:minecraft-comes-alive:${mca_dep_version}:universal")
+            : fg.deobf("maven.modrinth:minecraft-comes-alive-reborn:${mca_modrinth_version}")
+    compileOnly mcaDep
+    testImplementation mcaDep
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -117,4 +127,107 @@ tasks.withType(JavaCompile).configureEach {
 
 test {
     useJUnitPlatform()
+    systemProperty 'mcaguiplus.mcaVersionRange', mca_version_range
+}
+
+tasks.register('verifyProductionJar') {
+    group = 'verification'
+    description = 'Verifies SRG reobfuscation, mixin hardening, metadata expansion, and dedicated-server side isolation.'
+    dependsOn tasks.named('reobfJar')
+    def builtJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    inputs.file(builtJar)
+    doLast {
+        def jarFile = builtJar.get().asFile
+        if (!jarFile.isFile()) {
+            throw new GradleException("Production jar does not exist: ${jarFile}")
+        }
+        new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
+            def modsToml = zip.getEntry('META-INF/mods.toml')
+            if (modsToml == null) {
+                throw new GradleException("${jarFile.name} is missing META-INF/mods.toml")
+            }
+            def tomlText = zip.getInputStream(modsToml).getText('UTF-8')
+            if (tomlText.contains('$' + '{') || !tomlText.contains("version=\"${mod_version}\"")
+                    || !tomlText.contains("versionRange=\"${mca_version_range}\"")) {
+                throw new GradleException("${jarFile.name}: META-INF/mods.toml is unexpanded or mismatches version/mca_version_range")
+            }
+
+            def mixinsEntry = zip.getEntry('mcaguiplus.mixins.json')
+            if (mixinsEntry == null) {
+                throw new GradleException("${jarFile.name} is missing mcaguiplus.mixins.json")
+            }
+            def mixinsText = zip.getInputStream(mixinsEntry).getText('UTF-8')
+            if (!mixinsText.contains('"required": false') || !mixinsText.contains('"defaultRequire": 0')
+                    || !mixinsText.contains('com.otectus.mcaguiplus.mixin.TownsteadMixinPlugin')) {
+                throw new GradleException("${jarFile.name}: mcaguiplus.mixins.json must be optional with TownsteadMixinPlugin and defaultRequire 0")
+            }
+
+            def requiredEntries = [
+                    'pack.mcmeta',
+                    'assets/mcaguiplus/gui/theme.json',
+                    'assets/mcaguiplus/gui/pages.json',
+                    'assets/mcaguiplus/lang/en_us.json',
+                    'assets/mcaguiplus/textures/gui/theme/vanilla.png',
+                    'com/otectus/mcaguiplus/McaGuiPlusMod.class',
+                    'com/otectus/mcaguiplus/mixin/TownsteadMixinPlugin.class',
+                    'com/otectus/mcaguiplus/mixin/AspectPageMixin.class',
+                    'com/otectus/mcaguiplus/mixin/RootPickerMixin.class',
+                    'com/otectus/mcaguiplus/mixin/ControlColumnMixin.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusVillagerEditorScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusDestinyScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusLimitedEditorScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusCombScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusNeedleScreen.class'
+            ]
+            requiredEntries.each { req ->
+                if (zip.getEntry(req) == null) {
+                    throw new GradleException("${jarFile.name} is missing required entry ${req}")
+                }
+            }
+
+            def srgVerifiedScreens = [
+                    'com/otectus/mcaguiplus/client/screen/PlusVillagerEditorScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusDestinyScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusLimitedEditorScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusCombScreen.class',
+                    'com/otectus/mcaguiplus/client/screen/PlusNeedleScreen.class'
+            ]
+            def commonClasses = [
+                    'com/otectus/mcaguiplus/McaGuiPlusMod.class',
+                    'com/otectus/mcaguiplus/config/McaGuiPlusConfig.class',
+                    'com/otectus/mcaguiplus/mixin/TownsteadMixinPlugin.class'
+            ]
+
+            zip.entries().each { entry ->
+                if (!project.hasProperty('withDevCapture') && entry.name.contains('/devclient/')) {
+                    throw new GradleException("Dev capture class leaked into production jar: ${entry.name}")
+                }
+                if (entry.name.endsWith('Test.class')) {
+                    throw new GradleException("Test class leaked into production jar: ${entry.name}")
+                }
+                if (entry.name.endsWith('.class')) {
+                    byte[] bytes = zip.getInputStream(entry).bytes
+                    int major = (bytes[6] & 255) * 256 + (bytes[7] & 255)
+                    if (major > 61) {
+                        throw new GradleException("${entry.name} targets classfile major ${major} (> Java 17)")
+                    }
+                    String raw = new String(bytes, 'ISO-8859-1')
+                    if (commonClasses.contains(entry.name) && raw.contains('net/minecraft/client/')) {
+                        throw new GradleException("Dedicated-server-loaded class ${entry.name} directly references net/minecraft/client/")
+                    }
+                    if (srgVerifiedScreens.contains(entry.name)) {
+                        // Screen#render -> m_88315_, Screen#mouseClicked -> m_6375_, Screen#keyPressed -> m_7933_
+                        if (!raw.contains('m_88315_') || !raw.contains('m_6375_') || !raw.contains('m_7933_')) {
+                            throw new GradleException("${entry.name} does not contain expected SRG-reobfuscated Screen overrides")
+                        }
+                    }
+                }
+            }
+        }
+        logger.lifecycle("Verified Forge production jar: ${jarFile.name}")
+    }
+}
+
+tasks.named('build').configure {
+    dependsOn 'verifyProductionJar'
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.5] - 2026-12-23
+
+- **Added (NeoForge 1.21.1):** Initial NeoForge 1.21.1 port (`neoforge-1.21.1/`, targeting MCA Reborn `7.8.5+1.21.1` with `[7.8.1,8)` compatibility and Java 21), bringing the five-screen editor overhaul, 3D preview stage, scrollable Character Sheet (including slim/wide arm style and eye style/color swatches), `eyes` / `eyes_catalog` picker support, dynamic gallery grid sizing, dedicated-server-safe client entrypoint isolation, Destiny contributor API, and plugin-gated optional Townstead layout mixins.
+- **Added:** Client-only Destiny contributor API (`com.otectus.mcaguiplus.client.api.DestinyPageContributor`, `DestinyPageRegistry`, `DestinyContext`) on both Forge 1.20.1 and NeoForge 1.21.1, allowing companion mods (such as Runecraft Core) to contribute top-level Destiny tabs, custom right-hand sheets, folded Character Sheet identity summaries, stage preview overrides, multi-page dock attention markers, and a step-through `Next` → final-step `Accept` resumable gate while leaving standalone MCA GUI+ behavior unchanged.
+- **Changed (Forge 1.20.1):** Updated MCA Reborn compatibility against `7.7.6+1.20.1`, tightened the required MCA version range to `[7.7.1,8)` (rejecting incompatible `7.7.0` betas and future `8.x` releases), and replaced fixed pixel-offset widget lookups with direct widget matching for MCA page tabs, search boxes, preview controls, and picker pagination.
+- **Improved:** Added a highlighted `"Current"` badge and underline on the worn entry in catalog pickers, removed MCA's duplicate camera-control row on picker pages when the 3D stage controls are shown, and reduced per-frame preview entity resets and icon allocations on editor and picker screens.
+- **Fixed:** Hardened optional Townstead layout mixins with `TownsteadMixinPlugin` (`required: false`, `defaultRequire: 0`) so they are skipped cleanly whenever Townstead is absent, pinned exact method descriptors on `RootPickerMixin` and `AspectPageMixin`, and corrected `AspectPageMixin`'s height parameter index (`4` → `5`).
+- **Fixed:** Wrapped bottom stage hints across multiple lines in `EditorPreview` so MCA's Vanilla-model offspring hint no longer clips past the stage edges, improved extreme-scale figure framing to keep both face and feet inside the stage, and ensured non-Villager player models render on Destiny's `destiny` and `story` narrative pages.
+- **Fixed:** Isolated transient 3D preview rendering errors per screen instance with a `"Preview unavailable"` indicator and automatic recovery on page switch, picker hover change, camera reset, or screen reopen (instead of blanking previews for the rest of the session); structural linkage mismatches still latch cleanly.
+- **Fixed:** Restricted catalog picker entry selection to primary left-click so right-clicking or middle-clicking a tile no longer equips it accidentally.
+
 ## [0.1.3] - 2026-12-15
 
 - The built-in theme now uses dark panels and light lettering. Packs that replace only sprites should check text contrast and update their palette if needed.

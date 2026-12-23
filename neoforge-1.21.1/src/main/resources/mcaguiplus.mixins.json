@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.otectus.mcaguiplus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.otectus.mcaguiplus.mixin.TownsteadMixinPlugin",
+  "client": [
+    "RootPickerMixin",
+    "AspectPageMixin",
+    "ControlColumnMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

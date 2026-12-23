@@ -18,8 +18,8 @@ MCA GUI+ targets **Minecraft `1.20.1`** on **Minecraft Forge `47+`**. There are 
 | **Minecraft** | `1.20.1` (`[1.20.1,1.21)`) | Client & Server | Yes | — |
 | **Minecraft Forge** | `47.0+` (`[47,)`, built on `47.4.23`) | Client & Server | Yes | Java `17` required |
 | **MCA Reborn** (`mca`) | `7.7+` (`[7.7,)`, built against `7.7.1-beta.6-1.20.1`) | Client & Server | Yes | MCA `7.6` is **not** compatible |
-| **MCA GUI+** (`mcaguiplus`) | `0.1.2` | **Client only** | — | Uses `IGNORESERVERONLY`; safe to omit from servers |
-| **Townstead** (`townstead`) | Optional | Client & Server | No | Auto-detected; expands Roots, Aspects & gene columns and adds Root info to Character Sheet |
+| **MCA GUI+** (`mcaguiplus`) | `0.1.3` | **Client only** | — | Uses `IGNORESERVERONLY`; safe to omit from servers |
+| **Townstead** (`townstead`) | Optional | Client & Server | No | Auto-detected; expands Roots, Aspects & gene columns when supported (`0.1.3+` keeps expansion mixins optional) and adds Root info to Character Sheet |
 | **Runecraft Textures** *(Stoneborn resource pack)* | Optional | **Client only** | No | Enables Stoneborn styling when paired with a Stoneborn `theme.json` override |
 | **Origins GUI+** | Optional | **Client only** | No | Shares the same `theme.json` nine-slice sprite format so one resource pack themes both mods |
 
@@ -28,6 +28,8 @@ MCA GUI+ targets **Minecraft `1.20.1`** on **Minecraft Forge `47+`**. There are 
 ## Which Screens Are Overhauled
 
 MCA GUI+ listens for screens opening at `EventPriority.LOW` (letting other mods that cancel or defer Destiny—such as RunecraftCore—act first) and replaces MCA's exact five editor classes:
+
+![Restyled Destiny World arrival location selector screen with crisp buttons and cards](/screenshots/docs/mca-gui-plus/destiny-spawn-location-picker.webp "Select your starting village story or world location cleanly in Destiny.")
 
 | MCA Feature / Item / Command | Original Screen | MCA GUI+ Screen | Config Toggle |
 |---|---|---|---|
@@ -60,8 +62,10 @@ Third-party subclasses of MCA screens are left untouched, and if an unexpected M
 
 ## First 10 Minutes Walkthrough
 
-1. **Install on your client.** Place `mcaguiplus-0.1.2.jar` alongside **MCA Reborn `7.7+`** in your Forge `1.20.1` `mods/` folder. You do not need to add it to a multiplayer server.
-2. **Create a new world and meet Destiny.** When MCA's Destiny creation prompt opens, MCA GUI+ displays your character in the **3D Preview Stage** on the left, MCA's controls inside a high-contrast dark well in the center, and your live **Character Sheet** on the right.
+![Clean dark-theme MCA Villager Editor displaying live villager preview, sliders, and Appearance tabs](/screenshots/docs/mca-gui-plus/villager-editor-appearance-tab.webp "Restyled MCA Villager Editor with generous character canvas spacing and high-contrast controls.")
+
+1. **Install on your client.** Place `mcaguiplus-0.1.3.jar` alongside **MCA Reborn `7.7+`** in your Forge `1.20.1` `mods/` folder. You do not need to add it to a multiplayer server.
+2. **Create a new world and meet Destiny.** When MCA's Destiny creation prompt opens, MCA GUI+ displays your character in the **3D Preview Stage** on the left, MCA's controls inside a dark panel well (`0.1.3` uses dark panels with light lettering by default) in the center, and your live **Character Sheet** on the right.
 3. **Explore the preview camera.** Drag across the 3D stage to inspect your character from every angle, scroll to zoom in on facial details, or toggle **Spin** and **Follow** below the stage. Whenever you adjust a slider or click an option, Spin pauses for 4 seconds and smoothly turns the character back to face you.
 4. **Navigate pages from the dock.** Click any labeled tile in the bottom **Page Dock** (or use `<` / `>` arrows and `Page Up` / `Page Down`) to jump between **General**, **Body**, **Head**, **Personality**, **Traits**, and **Presets**. Notice how your Character Sheet updates live with traits, colour swatches, and genetics bars.
 5. **Try on hairstyles and outfits.** Open **Hair**, **Layered Hair**, **Skin**, or **Clothes**—or right-click yourself or a villager in-world with a **Comb** or **Needle & Thread**. Hovering any tile in the grid puts that style directly onto the 3D preview on the left (**Trying on**) before you even click to apply it. Press `Ctrl+F` or `/` to search by name, then press `Esc` or **Done** to return.

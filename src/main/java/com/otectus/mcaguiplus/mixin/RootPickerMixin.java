@@ -13,7 +13,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Pseudo
 @Mixin(targets = "com.aetherianartificer.townstead.client.gui.root.RootPicker", remap = false)
 abstract class RootPickerMixin {
-    @ModifyVariable(method = "build", at = @At("HEAD"), argsOnly = true, ordinal = 3, require = 0)
+    @ModifyVariable(
+            method = "build(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/Screen;Lnet/minecraft/world/entity/LivingEntity;IIIILcom/aetherianartificer/townstead/client/gui/root/RootEditSession;)Lcom/aetherianartificer/townstead/client/gui/root/RootPicker$Widgets;",
+            at = @At("HEAD"),
+            argsOnly = true,
+            ordinal = 3,
+            require = 0
+    )
     private static int mcaguiplus$fitHeight(int height) {
         return EditorSkin.pageHeight(height);
     }

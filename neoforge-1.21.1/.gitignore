@@ -1,0 +1,15 @@
+build/
+.gradle/
+run/
+run-client/
+run-server/
+run-gametest/
+Dependencies/
+logs/
+*.log
+*.iml
+.idea/
+.classpath
+.project
+.settings/
+out/

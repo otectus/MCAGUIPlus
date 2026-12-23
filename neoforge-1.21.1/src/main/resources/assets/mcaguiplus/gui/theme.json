@@ -1,0 +1,216 @@
+{
+  "texture": "mcaguiplus:textures/gui/theme/vanilla.png",
+  "texture_size": [
+    256,
+    256
+  ],
+  "sprites": {
+    "panel": {
+      "uv": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "border": 3
+    },
+    "slot": {
+      "uv": [
+        17,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "stage": {
+      "uv": [
+        26,
+        0,
+        16,
+        64
+      ],
+      "border": 1
+    },
+    "well": {
+      "uv": [
+        43,
+        0,
+        16,
+        32
+      ],
+      "border": 1
+    },
+    "field": {
+      "uv": [
+        60,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "field_focused": {
+      "uv": [
+        69,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "card": {
+      "uv": [
+        78,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "divider": {
+      "uv": [
+        87,
+        0,
+        8,
+        2
+      ],
+      "border": 0,
+      "tile": true
+    },
+    "scroll_track": {
+      "uv": [
+        96,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "scroll_thumb": {
+      "uv": [
+        105,
+        0,
+        8,
+        16
+      ],
+      "border": 2
+    },
+    "scroll_thumb_hover": {
+      "uv": [
+        114,
+        0,
+        8,
+        16
+      ],
+      "border": 2
+    },
+    "tile": {
+      "uv": [
+        123,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "tile_hover": {
+      "uv": [
+        132,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "tile_selected": {
+      "uv": [
+        141,
+        0,
+        9,
+        9
+      ],
+      "border": 3
+    },
+    "tile_current": {
+      "uv": [
+        151,
+        0,
+        9,
+        9
+      ],
+      "border": 3
+    },
+    "badge": {
+      "uv": [
+        161,
+        0,
+        8,
+        8
+      ],
+      "border": 1
+    },
+    "pedestal": {
+      "uv": [
+        170,
+        0,
+        48,
+        10
+      ],
+      "border": 0
+    },
+    "meter_fill": {
+      "uv": [
+        219,
+        0,
+        8,
+        4
+      ],
+      "border": 1
+    },
+    "glyph_left": {
+      "uv": [
+        228,
+        0,
+        7,
+        9
+      ],
+      "border": 0
+    },
+    "glyph_right": {
+      "uv": [
+        236,
+        0,
+        7,
+        9
+      ],
+      "border": 0
+    }
+  },
+  "colors": {
+    "title": "#E3DFD4",
+    "subtitle": "#BDBAB1",
+    "text": "#E3DFD4",
+    "text_muted": "#BDBAB1",
+    "heading": "#EDE8DD",
+    "sheet_name": "#EDE8DD",
+    "sheet_label": "#BDBAB1",
+    "sheet_value": "#E3DFD4",
+    "card_title": "#EDE8DD",
+    "card_text": "#D6D2C9",
+    "empty_text": "#BDBAB1",
+    "counter": "#E3DFD4",
+    "stage_text": "#E3DFD4",
+    "stage_hint": "#BDBAB1",
+    "badge_text": "#E3DFD4",
+    "badge_height": "#ACBBC7",
+    "badge_age": "#D0B58A",
+    "field_text": "#E3DFD4",
+    "field_hint": "#BDBAB1",
+    "meter_fill": "#ACBBC7",
+    "catalog_current": "#C7B58E",
+    "destiny_title": "#E3DFD4"
+  },
+  "text_shadow": false,
+  "stage_text_shadow": true
+}

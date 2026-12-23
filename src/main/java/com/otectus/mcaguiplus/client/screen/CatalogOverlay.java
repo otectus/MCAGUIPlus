@@ -78,9 +78,16 @@ public final class CatalogOverlay {
     private boolean empty = true;
 
     /** Snapshots the current page geometry and worn entry before preview rendering or input. */
-    public void prepare(VillagerEditorScreen screen, VillagerEntityMCA villager, String page, EditorLayout.Rect catalog) {
-        boolean layered = page.startsWith("hair_");
+    public List<String> prepare(VillagerEditorScreen screen, VillagerEntityMCA villager, String page, EditorLayout.Rect catalog) {
         List<String> selection = McaEditorAccess.filteredSelection(screen);
+        prepare(screen, villager, page, catalog, selection);
+        return selection;
+    }
+
+    /** Snapshots the current page geometry and worn entry using an already-fetched selection list. */
+    public void prepare(VillagerEditorScreen screen, VillagerEntityMCA villager, String page,
+                        EditorLayout.Rect catalog, List<String> selection) {
+        boolean layered = page.startsWith("hair_");
         int perPage = McaEditorAccess.itemsPerPage(screen);
         int pageIndex = McaEditorAccess.selectionPage(screen);
         cells = cells(catalog, layered, selection.size(), pageIndex, perPage);
@@ -117,14 +124,25 @@ public final class CatalogOverlay {
         return -1;
     }
 
-    /** Frame around the worn entry; call after MCA draws the grid. */
-    public void renderOver(GuiGraphics g) {
+    /** Frame and current-item indicator around the worn entry; call after MCA draws the grid. */
+    public void renderOver(GuiGraphics g, Font font) {
+        GuiTheme theme = GuiTheme.get();
+        int accentColor = theme.color(ThemeColor.CATALOG_CURRENT);
+        Component label = Component.translatable("gui.mcaguiplus.catalog.current");
         for (Cell c : cells) {
             if (c.index() == currentIndex) {
                 EditorLayout.Rect r = c.rect();
                 g.pose().pushPose();
                 g.pose().translate(0.0F, 0.0F, 250.0F);
-                GuiTheme.get().draw(g, "tile_current", r.x, r.y - 1, r.w, r.h + 2);
+                theme.draw(g, "tile_current", r.x, r.y - 1, r.w, r.h + 2);
+                if (r.w >= 8) {
+                    g.fill(r.x + 3, r.bottom() - 2, r.right() - 3, r.bottom() - 1, accentColor);
+                }
+                if (font != null && font.width(label) + 6 <= r.w && r.h >= font.lineHeight + 8) {
+                    int ly = r.bottom() - font.lineHeight - 3;
+                    g.fill(r.x + 2, ly - 1, r.right() - 2, r.bottom() - 2, 0xB8000000);
+                    g.drawString(font, label, r.cx() - font.width(label) / 2, ly, accentColor, theme.stageTextShadow());
+                }
                 g.pose().popPose();
             }
         }
