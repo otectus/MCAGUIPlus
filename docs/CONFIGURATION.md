@@ -1,13 +1,13 @@
 # Configuration
 
-MCA GUI+ uses a single client-side Forge configuration file. Because the mod is client-only, there are no common or server config files and no server synchronization.
+MCA GUI+ uses a single client-side configuration file (`ForgeConfigSpec` on Forge `1.20.1`, `ModConfigSpec` on NeoForge `1.21.1`) with identical sections, option names, and defaults on both platforms. Because the mod is client-only, there are no common or server config files and no server synchronization.
 
-| File | Location | Applies to | When changes take effect |
-|---|---|---|---|
-| **Client** | `config/mcaguiplus-client.toml` | Local Minecraft client only | **Screen toggles:** next time you open that screen · **Layout & preview options:** next layout calculation or screen open |
+| File | Location | Platforms | Applies to | When changes take effect |
+|---|---|---|---|---|
+| **Client** | `config/mcaguiplus-client.toml` | Forge `1.20.1` & NeoForge `1.21.1` | Local Minecraft client only | **Screen toggles:** next time you open that screen · **Layout & preview options:** next layout calculation or screen open |
 
 > [!NOTE]
-> **Pack Makers (`defaultconfigs/`):** Forge's `defaultconfigs/` folder only copies **server** (`ModConfig.Type.SERVER`) configs into new world saves. To ship preset MCA GUI+ defaults in a modpack, place your edited `mcaguiplus-client.toml` directly in the pack's `config/` folder instead.
+> **Pack Makers (`defaultconfigs/`):** Both Forge's and NeoForge's `defaultconfigs/` folders primarily copy **server** (`ModConfig.Type.SERVER`) configs into new world saves. To ship preset MCA GUI+ defaults in a modpack on either loader, place your edited `mcaguiplus-client.toml` directly in the pack's `config/` folder instead.
 
 ---
 
@@ -28,7 +28,7 @@ Disable any entry below to keep MCA Reborn's original vanilla layout for that sp
 
 | Key | Type | Default | Valid Values | Effect |
 |---|---|---|---|---|
-| `showCharacterSheet` | Boolean | `true` | `true` / `false` | Shows the live scrollable **Character Sheet** (Root metadata, Personality, Traits, Appearance swatches, Relations, and Genetics meters) on the right side of main editor screens whenever the window is wide enough (`>= 120 px` stage + `>= 150 px` sheet alongside the `197 px` editor panel). |
+| `showCharacterSheet` | Boolean | `true` | `true` / `false` | Shows the live scrollable **Character Sheet** (Identity/Root metadata, Personality, Traits, Appearance swatches, Relations, and Genetics meters) on the right side of main editor screens whenever the window is wide enough (`>= 120 px` stage + `>= 150 px` sheet alongside the `197 px` editor panel). |
 | `autoRotatePreview` | Boolean | `true` | `true` / `false` | Sets the initial state of the **Spin** toggle when opening an editor screen (`24°/s` idle rotation; pauses for 4 seconds and faces the camera whenever you drag, zoom, or edit). Can still be toggled per screen with the **Spin** button. |
 | `followMouseByDefault` | Boolean | `true` | `true` / `false` | Sets the initial state of the **Follow** toggle when opening an editor screen (preview entity turns its head toward your cursor while not dragging). Can still be toggled per screen with the **Follow** button. |
 
@@ -58,6 +58,7 @@ Disable any entry below to keep MCA Reborn's original vanilla layout for that sp
 
 ---
 
-## Commands
+## Commands & Global Keybinds
 
-**This mod adds no commands.** All editor commands (`/mca editor`, etc.) remain registered and handled directly by MCA Reborn.
+- **Commands:** **This mod adds no commands.** All editor commands (`/mca editor`, etc.) and their permission levels remain registered and handled directly by MCA Reborn.
+- **Global Keybinds:** **This mod registers no global `KeyMapping` entries.** Camera rotation (`A`/`D` or `Left`/`Right`), camera reset (`R`), page stepping (`Page Up`/`Page Down`), picker search (`Ctrl+F` or `/`), and picker exit (`Esc`) operate purely inside open MCA GUI+ screens so they never collide with in-world controls.

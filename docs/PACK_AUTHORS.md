@@ -1,15 +1,18 @@
 # Pack Authors & Theming Guide
 
-This guide covers everything modpack authors and resource-pack creators need to bundle, configure, and visually restyle **MCA GUI+**.
+This guide covers everything modpack authors, resource-pack artists, and companion-mod developers need to bundle, configure, visually restyle, and extend **MCA GUI+** (`0.1.5`) on **Forge `1.20.1`** and **NeoForge `1.21.1`**.
 
 ---
 
 ## Modpack & Distribution Notes
 
-- **Client-Only Jar:** Include `mcaguiplus-0.1.3.jar` in client modpack exports alongside **MCA Reborn `7.7+`**. Dedicated server packs do not need MCA GUI+ (though it uses `IGNORESERVERONLY` and `side="CLIENT"` dependencies).
+- **Client-Only Jar:**
+  - **Forge `1.20.1`:** Bundle `mcaguiplus-0.1.5.jar` in client modpack exports alongside **MCA Reborn `7.7.1+`** (`[7.7.1,8)`).
+  - **NeoForge `1.21.1`:** Bundle `mcaguiplus-neoforge-0.1.5-1.21.1.jar` in client modpack exports alongside **MCA Reborn `7.8.1+`** (`[7.8.1,8)`).
+  - Dedicated server packs do **not** need MCA GUI+ (though both jars isolate all client code safely so accidental server inclusion will not crash).
 - **Pre-Seeding Config:** Because MCA GUI+ only has a `CLIENT` config (`config/mcaguiplus-client.toml`), place your customized defaults directly in your pack's `config/` folder—not `defaultconfigs/`.
-- **Datapack Status:** MCA GUI+ ships **zero datapack files**—no recipes, item/block tags, loot tables, advancements, or worldgen JSONs.
-- **Resource Pack & KubeJS Overrides:** All visual styling lives in `assets/mcaguiplus/`. Pack makers can ship overrides either in a standard resource pack (`pack_format: 15` for Minecraft `1.20.1`) or directly inside `kubejs/assets/mcaguiplus/` without duplicating untouched sprites or language keys.
+- **Datapack Status:** MCA GUI+ ships **zero server datapack files**—no recipes, item/block tags, loot tables, advancements, or worldgen JSONs.
+- **Resource Pack & KubeJS Overrides:** All visual styling lives in client resources under `assets/mcaguiplus/`. Pack makers can ship overrides in a standard resource pack (`"pack_format": 15` on Minecraft `1.20.1`; `"pack_format": 34` on Minecraft `1.21.1`) or directly inside `kubejs/assets/mcaguiplus/` without duplicating untouched sprites or language keys.
 
 ---
 
@@ -32,15 +35,15 @@ Each layer merges selectively onto lower layers:
 | `texture_size` | `[width, height]` *(optional)* | `[256, 256]` | Default atlas pixel dimensions for sprites declared in this layer. |
 | `sprites` | Object *(optional)* | `{}` | Map of sprite IDs to sprite objects (or `{"remove": true}` to delete an inherited sprite). |
 | `colors` | Object *(optional)* | `{}` | Map of color keys to `#RRGGBB`, `#AARRGGBB`, `0xRRGGBB`, or `0xAARRGGBB` hex strings. |
-| `text_shadow` | Boolean *(optional)* | `false` in built-in vanilla theme | Enables drop shadow on standard panel, dock, and Character Sheet text. |
-| `stage_text_shadow` | Boolean *(optional)* | `true` in built-in vanilla theme | Enables drop shadow on text and badges drawn over the 3D Preview Stage. |
+| `text_shadow` | Boolean *(optional)* | `false` in built-in theme | Enables drop shadow on standard panel, dock, and Character Sheet text. |
+| `stage_text_shadow` | Boolean *(optional)* | `true` in built-in theme | Enables drop shadow on text and badges drawn over the 3D Preview Stage (and picker `Current` badges). |
 
 ### `conditions` Object
 
 | Key | Type | Example | Rule |
 |---|---|---|---|
 | `packs_enabled` | Array of pack IDs | `["file/Runecraft Textures"]` | Every listed `PackResources.packId()` must be currently enabled. |
-| `mods_loaded` | Array of mod IDs | `["townstead"]` | Every listed mod ID must be loaded via Forge `ModList`. |
+| `mods_loaded` | Array of mod IDs | `["townstead"]` | Every listed mod ID must be loaded via Forge / NeoForge `ModList`. |
 
 ### Sprite Object Schema
 
@@ -57,7 +60,7 @@ Each layer merges selectively onto lower layers:
 
 ## Built-In Sprites & Alias Chains
 
-Built-in atlas: `mcaguiplus:textures/gui/theme/vanilla.png` (`256×256`).
+Built-in atlas: `mcaguiplus:textures/gui/theme/vanilla.png` (`256×256`, dark pewter/slate panels since `0.1.3`).
 
 | Sprite | Built-In UV | Border | Tile | Purpose |
 |---|---|---|---|---|
@@ -75,13 +78,13 @@ Built-in atlas: `mcaguiplus:textures/gui/theme/vanilla.png` (`256×256`).
 | `tile` | `[123, 0, 8, 8]` | `1` | `false` | Page Dock, Rail, and picker catalog entry tile |
 | `tile_hover` | `[132, 0, 8, 8]` | `1` | `false` | Hovered Page Dock or picker entry tile |
 | `tile_selected` | `[141, 0, 9, 9]` | `3` | `false` | Active selection frame around the current Page Dock/Rail tile |
-| `tile_current` | `[151, 0, 9, 9]` | `3` | `false` | Highlight frame around the currently worn picker entry |
+| `tile_current` | `[151, 0, 9, 9]` | `3` | `false` | Highlight frame around the currently equipped picker entry |
 | `badge` | `[161, 0, 8, 8]` | `1` | `false` | Pill backdrop for stage badges (height, age state, Original/Preview/Trying on) |
 | `pedestal` | `[170, 0, 48, 10]` | `0` | `false` | Ground shadow ellipse beneath 3D preview entities |
 | `meter_fill` | `[219, 0, 8, 4]` | `1` | `false` | Genetics meter fill bar (multiplied by `colors.meter_fill`) |
 | `glyph_left` | `[228, 0, 7, 9]` | `0` | `false` | Natural-size left navigation arrow inside `GlyphButton` |
 | `glyph_right` | `[236, 0, 7, 9]` | `0` | `false` | Natural-size right navigation arrow inside `GlyphButton` |
-| `background` *(optional)* | *(none built-in)* | — | — | When defined by a pack, drawn full-screen instead of Minecraft's default darkened screen background |
+| `background` *(optional)* | *(none built-in)* | — | — | When defined by a pack, drawn full-screen instead of Minecraft's default darkened/blurred screen background |
 
 ### Sprite Alias Fallbacks
 
@@ -105,16 +108,16 @@ If a higher-priority pack defines only generic sprites (like `panel`, `details`,
 ## Color Slots (`ThemeColor`)
 
 > [!IMPORTANT]
-> Since **`0.1.3`**, the built-in theme uses **dark panels and light lettering** (`#E3DFD4`, `#EDE8DD`, `#BDBAB1`). Resource packs that override only sprites without setting explicit `"colors"` should verify label contrast against their panel textures and adjust `"colors"` accordingly.
+> Since **`0.1.3`**, the built-in theme uses **dark panels and light lettering** (`#E3DFD4`, `#EDE8DD`, `#BDBAB1`). Resource packs that override only sprites with light textures without setting explicit `"colors"` should verify label contrast and override `"colors"` accordingly.
 
 All 22 color keys supported under `"colors"` in `theme.json`:
 
-| Key | Built-In `theme.json` (`0.1.3`) | Java Fallback | Used For |
+| Key | Built-In `theme.json` (`0.1.3+`) | Java Fallback | Used For |
 |---|---|---|---|
 | `title` | `#E3DFD4` | `#E3DFD4` | Top header bar page title |
 | `subtitle` | `#BDBAB1` | `#BDBAB1` | Top header subtitle and Character Sheet summary line |
 | `text` | `#E3DFD4` | `#E3DFD4` | Dock tile labels and Personality description text |
-| `text_muted` | `#BDBAB1` | `#BDBAB1` | Loading status message |
+| `text_muted` | `#BDBAB1` | `#BDBAB1` | Loading status message and Identity detail lines |
 | `heading` | `#EDE8DD` | `#EDE8DD` | Editor panel heading and Character Sheet section headers |
 | `sheet_name` | `#EDE8DD` | `#EDE8DD` | Character Sheet header character name |
 | `sheet_label` | `#BDBAB1` | `#BDBAB1` | Character Sheet row labels and Genetics gene names |
@@ -124,14 +127,14 @@ All 22 color keys supported under `"colors"` in `theme.json`:
 | `empty_text` | `#BDBAB1` | `#BDBAB1` | Empty picker search result text and `None` / `No traits` placeholders |
 | `counter` | `#E3DFD4` | `#E3DFD4` | Bottom dock page counter (`X / N`) |
 | `stage_text` | `#E3DFD4` | `#E3DFD4` | Primary text over the dark 3D stage |
-| `stage_hint` | `#BDBAB1` | `#BDBAB1` | `"Drag to rotate"`, `"Hover an entry to try it on"`, and player-model hint |
+| `stage_hint` | `#BDBAB1` | `#BDBAB1` | `"Drag to rotate"`, `"Hover an entry to try it on"`, `"Preview unavailable"`, and player-model hint |
 | `badge_text` | `#E3DFD4` | `#E3DFD4` | Default stage badge text (`Original`, `Trying on`) |
 | `badge_height` | `#ACBBC7` | `#ACBBC7` | Stage block-height badge text |
 | `badge_age` | `#D0B58A` | `#D0B58A` | Stage age-state and `Preview` badge text |
 | `field_text` | `#E3DFD4` | `#E3DFD4` | Picker search input text |
 | `field_hint` | `#BDBAB1` | `#BDBAB1` | Picker search placeholder (`Search...`) |
 | `meter_fill` | `#ACBBC7` | `#ACBBC7` | RGB tint multiplied onto `meter_fill` Genetics bars |
-| `catalog_current` | `#C7B58E` | `#C7B58E` | Accent color slot for active catalog entry highlights |
+| `catalog_current` | `#C7B58E` | `#C7B58E` | Accent color for the picker `Current` badge and bottom underline on worn entries |
 | `destiny_title` | `#E3DFD4` | `#E3DFD4` | Large `"Who are you?"` heading drawn inside Destiny's dark `editor_well` |
 
 ---
@@ -141,19 +144,21 @@ All 22 color keys supported under `"colors"` in `theme.json`:
 ### Dock Page Icons (`assets/mcaguiplus/gui/pages.json`)
 `PageCatalog` merges every `assets/mcaguiplus/gui/pages.json` in the resource stack. Higher-priority packs only need to list page IDs whose icon they want to change:
 
-| Page Key | Built-In Icon | Covers |
-|---|---|---|
-| `default` | `minecraft:paper` | Fallback for unknown pages (uses `minecraft:paper` if missing or invalid) |
-| `general` | `minecraft:name_tag` | General page |
-| `body` | `mca:needle_and_thread` | Body page |
-| `head` | `mca:comb` | Head page |
-| `personality` | `mca:bouquet` | Personality page |
-| `traits` | `mca:family_tree` | Traits page |
-| `debug` | `minecraft:command_block` | Debug page |
-| `presets` | `minecraft:bookshelf` | Presets page |
-| `origins` | `minecraft:oak_sapling` | Townstead Roots page |
-| `aspects` | `minecraft:amethyst_shard` | Townstead Aspects page |
-| `townstead_character` | `minecraft:armor_stand` | Shared fallback icon for Townstead `townstead_char:*` tabs |
+| Page Key | Built-In Icon | Platform | Covers |
+|---|---|---|---|
+| `default` | `minecraft:paper` | Both | Fallback for unknown pages (uses `minecraft:paper` if missing or invalid) |
+| `general` | `minecraft:name_tag` | Both | General page |
+| `body` | `mca:needle_and_thread` | Both | Body page |
+| `head` | `mca:comb` | Both | Head page |
+| `eyes` | `minecraft:ender_eye` | NeoForge `1.21.1` | MCA `7.8+` Eyes page |
+| `eyes_catalog` | `minecraft:ender_eye` | NeoForge `1.21.1` | MCA `7.8+` Choose Eyes gallery page |
+| `personality` | `mca:bouquet` | Both | Personality page |
+| `traits` | `mca:family_tree` | Both | Traits page |
+| `debug` | `minecraft:command_block` | Both | Debug page |
+| `presets` | `minecraft:bookshelf` | Both | Presets page |
+| `origins` | `minecraft:oak_sapling` | Both | Townstead Roots page |
+| `aspects` | `minecraft:amethyst_shard` | Both | Townstead Aspects page |
+| `townstead_character` | `minecraft:armor_stand` | Both | Shared fallback icon for Townstead `townstead_char:*` tabs |
 
 **Lookup Order (`PageCatalog.icon`):**
 1. Exact page ID (`e.g. "mymod:custom"`).
@@ -162,8 +167,22 @@ All 22 color keys supported under `"colors"` in `theme.json`:
 4. `"default"` (and finally `minecraft:paper` if that item is missing or `minecraft:air`).
 
 ### Page Titles & Tooltip Descriptions (`lang/en_us.json`)
-- **Titles:** `PageCatalog.title(page)` checks `gui.mcaguiplus.page.<id>` first, then MCA's `gui.villager_editor.page.<id>`, then a prettified version of the ID.
+- **Titles:** `PageCatalog.title(page)` checks `gui.mcaguiplus.page.<id>` first, then MCA's `gui.villager_editor.page.<id>`, then a prettified version of the ID (unless overridden dynamically by an active `DestinyPageContributor` or Townstead `CharacterEditorResolver`).
 - **Descriptions:** `PageCatalog.description(page)` checks `gui.mcaguiplus.page.<id>.desc` first, falling back to `gui.mcaguiplus.page.townstead_character.desc` for generated Townstead tabs.
+
+---
+
+## Destiny Contributor Java API (`0.1.5+`)
+
+Companion client mods on either **Forge `1.20.1`** or **NeoForge `1.21.1`** can extend MCA GUI+'s `PlusDestinyScreen` without mixins by implementing `com.otectus.mcaguiplus.client.api.DestinyPageContributor` and registering it on the client via `DestinyPageRegistry.register(contributor)`:
+
+| Type | Package | Responsibility |
+|---|---|---|
+| `DestinyPageRegistry` | `com.otectus.mcaguiplus.client.api` | Thread-safe client registry (`register`, `unregister`, `activeFor(DestinyScreen)`, `hasAny`). Exceptions in `isActive` are logged once and skipped safely. |
+| `DestinyPageContributor` | `com.otectus.mcaguiplus.client.api` | Extension interface for adding/reordering Destiny pages (`transformPages`, `initialPage`, `handlesPage`), rendering custom center wells (`buildPage`, `renderPage`, `renderPageOverlay`) and custom right sheets (`renderCustomSheet`), folding rows into the native Character Sheet's **Identity** section (`sheetIdentitySummary` → `SheetSummaryEntry`), overriding 3D stage rendering/badges (`customizePreview` → `DestinyPreviewSpec`), and gating progression (`useNextUntilFinalPage`, `evaluateAccept` → `AcceptState`, `attentionPages`, `interceptAccept`). |
+| `DestinyContext` | `com.otectus.mcaguiplus.client.api` | Live screen handle exposing `screen()`, `playerUuid()`, `villager()`, `visualization()`, `villagerData()`, `orderedPages()`, `layout()`, `editorContentRect()`, `stageRect()`, `sheetRect()`, `theme()`, `openPage(id)`, `rebuildCurrentPage()`, `noteEdit()`, `resetPreviewCamera()`, `addPageWidget(...)`, `refreshAcceptState()`, `syncVillagerData()`, and `enterNativeDestinyStep()`. |
+
+When no contributor is registered—or `isActive(screen)` returns `false`—MCA GUI+ runs its standalone Destiny flow unchanged.
 
 ---
 
@@ -185,13 +204,28 @@ When run with `stoneborn`, it generates `assets/mcaguiplus/textures/gui/theme/st
 
 ## Copy-Pasteable Templates
 
-### 1. Resource Pack `pack.mcmeta` (`1.20.1`)
+### 1. Resource Pack `pack.mcmeta` (`1.20.1` & `1.21.1`)
 
+**Minecraft `1.20.1` (Forge):**
 ```json
 {
   "pack": {
     "pack_format": 15,
-    "description": "Custom MCA GUI+ theme and page icons"
+    "description": "Custom MCA GUI+ theme and page icons (1.20.1)"
+  }
+}
+```
+
+**Minecraft `1.21.1` (NeoForge):**
+```json
+{
+  "pack": {
+    "pack_format": 34,
+    "supported_formats": {
+      "min_inclusive": 34,
+      "max_inclusive": 48
+    },
+    "description": "Custom MCA GUI+ theme and page icons (1.21.1)"
   }
 }
 ```
@@ -283,6 +317,7 @@ Override only the sprites and colors you want to tweak—everything else stays i
 {
   "pages": {
     "general": { "icon": "minecraft:writable_book" },
+    "eyes": { "icon": "minecraft:spyglass" },
     "presets": { "icon": "minecraft:lectern" },
     "origins": { "icon": "minecraft:cherry_sapling" },
     "townstead_character": { "icon": "minecraft:player_head" }
@@ -303,6 +338,8 @@ Override only the sprites and colors you want to tweak—everything else stays i
   "gui.mcaguiplus.page.origins.desc": "Townstead Roots: this character's people.",
   "gui.mcaguiplus.page.aspects.desc": "Townstead Aspects.",
   "gui.mcaguiplus.page.townstead_character.desc": "Townstead features inherited from this character's Root.",
+  "gui.mcaguiplus.catalog.current": "Current",
+  "gui.mcaguiplus.preview.unavailable": "Preview unavailable",
   "gui.mcaguiplus.preview.hover_hint": "Hover an entry to try it on",
   "gui.mcaguiplus.preview.trying": "Trying on",
   "gui.mcaguiplus.sheet.casual": "Casual"
@@ -328,5 +365,5 @@ Override only the sprites and colors you want to tweak—everything else stays i
 
 ## World Upgrades & Safe Removal
 
-- **Adding Mid-Save:** Completely safe. MCA GUI+ alters only client-side GUI rendering and layout.
+- **Adding Mid-Save:** Completely safe on both Forge `1.20.1` and NeoForge `1.21.1`. MCA GUI+ alters only client-side GUI rendering and layout.
 - **Removing Mid-Save:** Completely safe. Because MCA GUI+ adds zero blocks, items, entities, recipes, or world NBT tags, removing the jar restores MCA Reborn's native screens immediately with zero world corruption. (You may optionally delete `config/mcaguiplus-client.toml`.)
